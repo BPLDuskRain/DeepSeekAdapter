@@ -1,0 +1,28 @@
+package com.duskrainfall.deepseekadapter;
+
+import com.duskrainfall.deepseekadapter.serializer.EnumOrObjectSerializer;
+import com.duskrainfall.deepseekadapter.serializer.ObjectOrArraySerializer;
+import com.duskrainfall.deepseekadapter.serializer.StringOrArraySerializer;
+import com.duskrainfall.deepseekadapter.union.EnumOrObject;
+import com.duskrainfall.deepseekadapter.union.ObjectOrArray;
+import com.duskrainfall.deepseekadapter.union.StringOrArray;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+
+final class InternalJackson {
+
+    private InternalJackson() {}
+
+    static final JsonMapper MAPPER = JsonMapper.builder()
+            // 小驼峰转下划线
+            .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            // 不序列化null
+            .changeDefaultPropertyInclusion(include -> include.withValueInclusion(JsonInclude.Include.NON_NULL))
+            .addModule(new SimpleModule("UnionType")
+                    .addSerializer(EnumOrObject.class, new EnumOrObjectSerializer())
+                    .addSerializer(ObjectOrArray.class, new ObjectOrArraySerializer())
+                    .addSerializer(StringOrArray.class, new StringOrArraySerializer())
+            ).build();
+}

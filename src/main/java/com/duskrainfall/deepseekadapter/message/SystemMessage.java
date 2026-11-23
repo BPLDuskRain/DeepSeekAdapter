@@ -1,0 +1,38 @@
+package com.duskrainfall.deepseekadapter.message;
+
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * system消息
+ */
+public class SystemMessage extends Message {
+    /**
+     * 消息内容
+     */
+    private String content;
+
+    /**
+     * 区分相同角色的参与者
+     */
+    @Nullable
+    private String name;
+
+    public SystemMessage() {
+        super(Role.SYSTEM);
+    }
+
+    public String getContent() {
+        return content;
+    }
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    @Nullable
+    public String getName() {
+        return name;
+    }
+    public void setName(@Nullable String name) {
+        this.name = name;
+    }
+}

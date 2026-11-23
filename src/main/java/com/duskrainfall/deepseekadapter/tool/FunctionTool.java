@@ -1,0 +1,21 @@
+package com.duskrainfall.deepseekadapter.tool;
+
+import com.duskrainfall.deepseekadapter.function.Function;
+
+/**
+ * function工具
+ */
+public class FunctionTool extends Tool {
+    private Function function;
+
+    public FunctionTool() {
+        super(Type.FUNCTION);
+    }
+
+    public Function getFunction() {
+        return function;
+    }
+    public void setFunction(Function function) {
+        this.function = function;
+    }
+}

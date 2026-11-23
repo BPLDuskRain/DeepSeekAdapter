@@ -1,0 +1,31 @@
+package com.duskrainfall.deepseekadapter.toolcall;
+
+import com.duskrainfall.deepseekadapter.function.CalledFunction;
+
+/**
+ * 指定一个工具强制调用
+ */
+public class NamedToolChoice {
+    /**
+     * 工具调用类型
+     */
+    private ModelToolCall.Type type;
+    /**
+     * 强制模型调用特定 function
+     */
+    private CalledFunction function;
+
+    public ModelToolCall.Type getType() {
+        return type;
+    }
+    public void setType(ModelToolCall.Type type) {
+        this.type = type;
+    }
+
+    public CalledFunction getFunction() {
+        return function;
+    }
+    public void setFunction(CalledFunction function) {
+        this.function = function;
+    }
+}

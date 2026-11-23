@@ -1,0 +1,35 @@
+package com.duskrainfall.deepseekadapter.function;
+
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * function调用需求描述
+ */
+public class Function extends CalledFunction{
+    /**
+     * function 的功能描述，供模型理解何时以及如何调用该 function
+     */
+    @Nullable
+    private String description;
+    /**
+     * function 的输入参数，以 JSON Schema 对象描述
+     */
+    @Nullable
+    private JSONSchema parameters;
+
+    @Nullable
+    public String getDescription() {
+        return description;
+    }
+    public void setDescription(@Nullable String description) {
+        this.description = description;
+    }
+
+    @Nullable
+    public JSONSchema getParameters() {
+        return parameters;
+    }
+    public void setParameters(@Nullable JSONSchema parameters) {
+        this.parameters = parameters;
+    }
+}

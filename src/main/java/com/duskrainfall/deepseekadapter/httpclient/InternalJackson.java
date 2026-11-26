@@ -1,4 +1,4 @@
-package com.duskrainfall.deepseekadapter;
+package com.duskrainfall.deepseekadapter.httpclient;
 
 import com.duskrainfall.deepseekadapter.serializer.EnumOrObjectSerializer;
 import com.duskrainfall.deepseekadapter.serializer.ObjectOrArraySerializer;
@@ -11,11 +11,14 @@ import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
+/**
+ * 自定义jackson映射器
+ */
 final class InternalJackson {
 
     private InternalJackson() {}
 
-    static final JsonMapper MAPPER = JsonMapper.builder()
+    private static final JsonMapper MAPPER = JsonMapper.builder()
             // 小驼峰转下划线
             .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
             // 不序列化null
@@ -25,4 +28,8 @@ final class InternalJackson {
                     .addSerializer(ObjectOrArray.class, new ObjectOrArraySerializer())
                     .addSerializer(StringOrArray.class, new StringOrArraySerializer())
             ).build();
+
+    public static JsonMapper getMapper() {
+        return MAPPER;
+    }
 }

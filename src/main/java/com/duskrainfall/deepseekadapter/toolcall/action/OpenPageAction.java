@@ -1,5 +1,7 @@
 package com.duskrainfall.deepseekadapter.toolcall.action;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
+
 /**
  * 打开页面行为参数
  */
@@ -7,6 +9,7 @@ public class OpenPageAction extends Action{
     /**
      * 页面地址
      */
+    @FieldStatus(required = true)
     private String url;
 
     public OpenPageAction() {

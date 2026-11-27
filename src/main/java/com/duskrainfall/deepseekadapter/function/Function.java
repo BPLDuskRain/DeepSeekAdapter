@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.function;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -9,11 +10,13 @@ public class Function extends CalledFunction{
     /**
      * function 的功能描述，供模型理解何时以及如何调用该 function
      */
+    @FieldStatus
     @Nullable
     private String description;
     /**
      * function 的输入参数，以 JSON Schema 对象描述
      */
+    @FieldStatus
     @Nullable
     private JSONSchema parameters;
 

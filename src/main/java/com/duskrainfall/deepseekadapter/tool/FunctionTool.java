@@ -1,11 +1,16 @@
 package com.duskrainfall.deepseekadapter.tool;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.function.Function;
 
 /**
  * function工具
  */
 public class FunctionTool extends Tool {
+    /**
+     * 要调用的函数描述
+     */
+    @FieldStatus(required = true)
     private Function function;
 
     public FunctionTool() {

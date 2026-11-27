@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.toolcall;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.function.CalledFunction;
 
 /**
@@ -9,10 +10,12 @@ public class NamedToolChoice {
     /**
      * 工具调用类型
      */
+    @FieldStatus(required = true)
     private ModelToolCall.Type type;
     /**
      * 强制模型调用特定 function
      */
+    @FieldStatus(required = true)
     private CalledFunction function;
 
     public ModelToolCall.Type getType() {

@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.toolcall;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.toolcall.action.Action;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.jetbrains.annotations.Nullable;
@@ -62,64 +63,231 @@ public class SingleServerToolCall {
         }
     }
     /**
-     * 调用失败时的code
+     * 搜索结果
      */
-    public enum Error {
-        URL_NOT_ACCESSIBLE("url_not_accessible"),
-        URL_NOT_ALLOWED("url_not_allowed"),
-        UNAVAILABLE("unavailable");
+    public static class Source {
+        /**
+         * 搜索结果类型
+         */
+        @FieldStatus(required = true)
+        private String type;
+        /**
+         * 搜索结果URL
+         */
+        @FieldStatus(required = true)
+        private String url;
+        /**
+         * 搜索结果标题
+         */
+        @FieldStatus(required = true)
+        private String title;
+        /**
+         * 搜索结果摘要
+         */
+        @FieldStatus(required = true)
+        private String snippet;
+        /**
+         * 搜索结果站点名称
+         */
+        @FieldStatus(required = true, nullable = true)
+        @Nullable
+        private String siteName;
+        /**
+         * 搜索结果站点图标
+         */
+        @FieldStatus(required = true, nullable = true)
+        @Nullable
+        private String siteIcon;
+        /**
+         * 搜索结果发布时间
+         */
+        @FieldStatus(required = true, nullable = true)
+        @Nullable
+        private String publishedAt;
 
-        private final String value;
-        Error(String value) {
-            this.value = value;
+        public String getType() {
+            return type;
         }
-        @JsonValue
-        public String getValue() {
-            return value;
+        public void setType(String type) {
+            this.type = type;
+        }
+
+        public String getUrl() {
+            return url;
+        }
+        public void setUrl(String url) {
+            this.url = url;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+        public void setTitle(String title) {
+            this.title = title;
+        }
+
+        public String getSnippet() {
+            return snippet;
+        }
+        public void setSnippet(String snippet) {
+            this.snippet = snippet;
+        }
+
+        @Nullable
+        public String getSiteName() {
+            return siteName;
+        }
+        public void setSiteName(@Nullable String siteName) {
+            this.siteName = siteName;
+        }
+
+        @Nullable
+        public String getSiteIcon() {
+            return siteIcon;
+        }
+        public void setSiteIcon(@Nullable String siteIcon) {
+            this.siteIcon = siteIcon;
+        }
+
+        @Nullable
+        public String getPublishedAt() {
+            return publishedAt;
+        }
+        public void setPublishedAt(@Nullable String publishedAt) {
+            this.publishedAt = publishedAt;
+        }
+    }
+
+    /**
+     * 阅读的页面
+     */
+    public static class Page {
+        /**
+         * 页面的URL
+         */
+        @FieldStatus(required = true)
+        private String url;
+        /**
+         * 页面的标题
+         */
+        @FieldStatus(required = true, nullable = true)
+        @Nullable
+        private String title;
+        /**
+         * 页面的发布时间
+         */
+        @FieldStatus(required = true, nullable = true)
+        @Nullable
+        private String publishedAt;
+
+        public String getUrl() {
+            return url;
+        }
+        public void setUrl(String url) {
+            this.url = url;
+        }
+
+        @Nullable
+        public String getTitle() {
+            return title;
+        }
+        public void setTitle(@Nullable String title) {
+            this.title = title;
+        }
+
+        @Nullable
+        public String getPublishedAt() {
+            return publishedAt;
+        }
+        public void setPublishedAt(@Nullable String publishedAt) {
+            this.publishedAt = publishedAt;
         }
     }
     /**
+     * 调用失败
+     */
+    public static class Error {
+        /**
+         * 调用失败时的code
+         */
+        public enum Code {
+            URL_NOT_ACCESSIBLE("url_not_accessible"),
+            URL_NOT_ALLOWED("url_not_allowed"),
+            UNAVAILABLE("unavailable");
+
+            private final String value;
+            Code(String value) {
+                this.value = value;
+            }
+            @JsonValue
+            public String getValue() {
+                return value;
+            }
+        }
+
+        @FieldStatus(required = true)
+        private Code code;
+
+        public Code getCode() {
+            return code;
+        }
+        public void setCode(Code code) {
+            this.code = code;
+        }
+    }
+
+    /**
      * 调用序号
      */
+    @FieldStatus(required = true)
     private Integer index;
     /**
      * 调用ID
      */
+    @FieldStatus(required = true)
     private String id;
     /**
      * 调用的工具
      */
+    @FieldStatus(required = true)
     private Type type;
     /**
      * 详细工具类型
      */
+    @FieldStatus(required = true)
     private Kind kind;
     /**
      * 行动参数
      */
+    @FieldStatus(required = true)
     private Action action;
     /**
      * 调用状态
      */
+    @FieldStatus(required = true)
     private Status status;
     /**
      * 搜索结果 仅search存在
      */
+    @FieldStatus
     @Nullable
     private List<Source> sources;
     /**
      * 阅读页面，仅非search存在
      */
+    @FieldStatus
     @Nullable
     private Page page;
     /**
      * 页面签名，仅read_link存在
      */
+    @FieldStatus
     @Nullable
     private String signature;
     /**
      * 调用失败时的code 仅failed存在
      */
+    @FieldStatus
     @Nullable
     private Error error;
 
@@ -195,127 +363,5 @@ public class SingleServerToolCall {
     }
     public void setError(@Nullable Error error) {
         this.error = error;
-    }
-
-    /**
-     * 搜索结果
-     */
-    public static class Source {
-        /**
-         * 搜索结果类型
-         */
-        private String type;
-        /**
-         * 搜索结果URL
-         */
-        private String url;
-        /**
-         * 搜索结果标题
-         */
-        private String title;
-        /**
-         * 搜索结果摘要
-         */
-        private String snippet;
-        /**
-         * 搜索结果站点名称
-         */
-        private String siteName;
-        /**
-         * 搜索结果站点图标
-         */
-        private String siteIcon;
-        /**
-         * 搜索结果发布时间
-         */
-        private String publishedAt;
-
-        public String getType() {
-            return type;
-        }
-        public void setType(String type) {
-            this.type = type;
-        }
-
-        public String getUrl() {
-            return url;
-        }
-        public void setUrl(String url) {
-            this.url = url;
-        }
-
-        public String getTitle() {
-            return title;
-        }
-        public void setTitle(String title) {
-            this.title = title;
-        }
-
-        public String getSnippet() {
-            return snippet;
-        }
-        public void setSnippet(String snippet) {
-            this.snippet = snippet;
-        }
-
-        public String getSiteName() {
-            return siteName;
-        }
-        public void setSiteName(String siteName) {
-            this.siteName = siteName;
-        }
-
-        public String getSiteIcon() {
-            return siteIcon;
-        }
-        public void setSiteIcon(String siteIcon) {
-            this.siteIcon = siteIcon;
-        }
-
-        public String getPublishedAt() {
-            return publishedAt;
-        }
-        public void setPublishedAt(String publishedAt) {
-            this.publishedAt = publishedAt;
-        }
-    }
-
-    /**
-     * 阅读的页面
-     */
-    public static class Page {
-        /**
-         * 页面的URL
-         */
-        private String url;
-        /**
-         * 页面的标题
-         */
-        private String title;
-        /**
-         * 页面的发布时间
-         */
-        private String publishedAt;
-
-        public String getUrl() {
-            return url;
-        }
-        public void setUrl(String url) {
-            this.url = url;
-        }
-
-        public String getTitle() {
-            return title;
-        }
-        public void setTitle(String title) {
-            this.title = title;
-        }
-
-        public String getPublishedAt() {
-            return publishedAt;
-        }
-        public void setPublishedAt(String publishedAt) {
-            this.publishedAt = publishedAt;
-        }
     }
 }

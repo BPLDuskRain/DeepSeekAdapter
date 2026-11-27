@@ -1,5 +1,7 @@
 package com.duskrainfall.deepseekadapter.message.content;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
+
 /**
  * 文本内容块
  */
@@ -7,6 +9,7 @@ public class TextContentPart extends ContentPart {
     /**
      * 文本内容
      */
+    @FieldStatus(required = true)
     private String text;
 
     public TextContentPart() {

@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.message.content.ContentPart;
 import com.duskrainfall.deepseekadapter.union.StringOrArray;
 
@@ -12,10 +13,12 @@ public class ToolMessage extends Message {
      * 消息内容
      * 可以是字符串，也可以是内容块数组（可以携带图片）
      */
+    @FieldStatus(required = true)
     private StringOrArray<ContentPart> content;
     /**
      * 此消息所响应的 tool call 的 ID
      */
+    @FieldStatus(required = true)
     private String toolCallId;
 
     public ToolMessage() {

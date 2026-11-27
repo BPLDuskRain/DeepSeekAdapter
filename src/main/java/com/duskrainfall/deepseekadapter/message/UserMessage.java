@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.message.content.ContentPart;
 import com.duskrainfall.deepseekadapter.union.StringOrArray;
 import org.jetbrains.annotations.Nullable;
@@ -13,10 +14,12 @@ public class UserMessage extends Message {
      * 消息内容
      * 可以是字符串，也可以是内容块数组（可携带图片）
      */
+    @FieldStatus(required = true)
     private StringOrArray<ContentPart> content;
     /**
      * 区分相同角色的参与者
      */
+    @FieldStatus
     @Nullable
     private String name;
 

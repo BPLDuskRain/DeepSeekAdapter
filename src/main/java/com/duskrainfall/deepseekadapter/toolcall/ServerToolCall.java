@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.toolcall;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -11,15 +12,18 @@ public class ServerToolCall {
     /**
      * 工具调用序号，从0开始
      */
+    @FieldStatus(required = true)
     private Integer index;
     /**
      * 思考内容，仅在思考模式下存在
      */
+    @FieldStatus
     @Nullable
     private String reasoningContent;
     /**
      * 这一步发起的调用，按发起顺序排列
      */
+    @FieldStatus(required = true)
     private List<SingleServerToolCall> calls;
 
     public Integer getIndex() {

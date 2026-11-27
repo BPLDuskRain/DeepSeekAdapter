@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.tool;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
@@ -24,6 +25,7 @@ public abstract class Tool {
         }
     }
 
+    @FieldStatus(required = true)
     private final Type type;
 
     public Tool(Type type) {

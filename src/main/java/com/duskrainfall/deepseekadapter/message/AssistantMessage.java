@@ -1,7 +1,9 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.toolcall.ServerToolCall;
 import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -14,27 +16,34 @@ public class AssistantMessage extends Message {
     /**
      * 消息内容
      */
-    private String content = "";
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    @FieldStatus(required = true, nullable = true)
+    @Nullable
+    private String content;
     /**
      * 区分相同角色的参与者
      */
+    @FieldStatus
     @Nullable
     private String name;
     /**
      * 在思考模式下，思维链内容通过 reasoning_content 参数返回
      * 携带 tools 时，历史轮次的 reasoning_content 均应回传
      */
+    @FieldStatus(nullable = true)
     @Nullable
     private String reasoningContent;
     /**
      * 模型生成的 tool 调用，原样回传
      */
+    @FieldStatus
     @Nullable
     private List<ModelToolCall> toolCalls;
     /**
      * DeepSeek 扩展字段
      * 此前响应中的 server_tool_calls，原样回传
      */
+    @FieldStatus
     @Nullable
     private List<ServerToolCall> serverToolCalls;
 
@@ -42,10 +51,11 @@ public class AssistantMessage extends Message {
         super(Role.ASSISTANT);
     }
 
+    @Nullable
     public String getContent() {
         return content;
     }
-    public void setContent(String content) {
+    public void setContent(@Nullable String content) {
         this.content = content;
     }
 

@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.toolcall;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -27,12 +28,15 @@ public class ModelToolCall {
     /**
      * tool 调用的 ID
      */
+    @FieldStatus(required = true)
     private String id;
 
+    @FieldStatus(required = true)
     private Type type;
     /**
      * 模型调用的 function
      */
+    @FieldStatus(required = true)
     private ModelCalledFunction function;
 
     public String getId() {

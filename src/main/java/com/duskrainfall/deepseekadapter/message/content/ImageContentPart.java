@@ -1,6 +1,8 @@
 package com.duskrainfall.deepseekadapter.message.content;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.fasterxml.jackson.annotation.JsonValue;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 图片内容块
@@ -9,6 +11,7 @@ public class ImageContentPart extends ContentPart {
     /**
      * 图片URL
      */
+    @FieldStatus(required = true)
     private ImageUrl imageUrl;
 
     public ImageContentPart() {
@@ -50,10 +53,13 @@ public class ImageContentPart extends ContentPart {
          * 或 base64 编码的 data URL（data:image/jpeg;base64,...
          * 支持的格式：JPEG、PNG、GIF、WebP
          */
+        @FieldStatus(required = true)
         private String url;
         /**
          * 控制图片的处理方式
          */
+        @FieldStatus
+        @Nullable
         private Detail detail;
 
         public String getUrl() {
@@ -63,10 +69,11 @@ public class ImageContentPart extends ContentPart {
             this.url = url;
         }
 
+        @Nullable
         public Detail getDetail() {
             return detail;
         }
-        public void setDetail(Detail detail) {
+        public void setDetail(@Nullable Detail detail) {
             this.detail = detail;
         }
     }

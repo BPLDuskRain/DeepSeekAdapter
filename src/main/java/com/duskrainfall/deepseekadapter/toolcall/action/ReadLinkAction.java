@@ -1,5 +1,7 @@
 package com.duskrainfall.deepseekadapter.toolcall.action;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
+
 /**
  * 阅读链接行为参数
  */
@@ -7,6 +9,7 @@ public class ReadLinkAction extends Action{
     /**
      * 链接地址
      */
+    @FieldStatus(required = true)
     private String url;
 
     public ReadLinkAction() {

@@ -1,5 +1,7 @@
 package com.duskrainfall.deepseekadapter.toolcall.action;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
+
 /**
  * 页内搜索行为参数
  */
@@ -7,10 +9,12 @@ public class FindInPageAction extends Action{
     /**
      * 页面地址
      */
+    @FieldStatus(required = true)
     private String url;
     /**
      * 搜索模式
      */
+    @FieldStatus(required = true)
     private String pattern;
 
     public FindInPageAction() {

@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.message.content.ContentAnnotation;
 import com.duskrainfall.deepseekadapter.toolcall.ServerToolCall;
 import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
@@ -15,16 +16,20 @@ public class CompletionMessage extends Message {
     /**
      * 该 completion 的内容
      */
-    private String content = "";
+    @FieldStatus(required = true, nullable = true)
+    @Nullable
+    private String content;
     /**
      * 仅适用于思考模式
      * 内容为 assistant 消息中在最终答案之前的推理内容
      */
+    @FieldStatus(nullable = true)
     @Nullable
     private String reasoningContent;
     /**
      * 模型生成的 tool 调用
      */
+    @FieldStatus
     @Nullable
     private List<ModelToolCall> toolCalls;
     /**
@@ -32,6 +37,7 @@ public class CompletionMessage extends Message {
      * 使用联网工具时返回
      * 引用的展示信息按 URL 在 ServerToolCall.SingleServerToolCall.page/sources 中查找
      */
+    @FieldStatus
     @Nullable
     private List<ContentAnnotation> annotations;
     /**
@@ -39,17 +45,20 @@ public class CompletionMessage extends Message {
      * 本次响应的服务端工具调用，每个元素是一步
      * 下一轮请求中原样回传
      */
+    @FieldStatus
     @Nullable
     private List<ServerToolCall> serverToolCalls;
     /**
      * DeepSeek 扩展字段 会话标题
      * title.enabled 为 true 时返回
      */
+    @FieldStatus
     @Nullable
     private String title;
     /**
      * 请求中的图片未通过模型内容安全审核时，指出被拦截的图片
      */
+    @FieldStatus
     @Nullable
     private String refusal;
 
@@ -57,10 +66,11 @@ public class CompletionMessage extends Message {
         super(Role.ASSISTANT);
     }
 
+    @Nullable
     public String getContent() {
         return content;
     }
-    public void setContent(String content) {
+    public void setContent(@Nullable String content) {
         this.content = content;
     }
 

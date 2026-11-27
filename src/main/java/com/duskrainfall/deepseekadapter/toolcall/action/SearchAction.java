@@ -1,17 +1,20 @@
 package com.duskrainfall.deepseekadapter.toolcall.action;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
+
 import java.util.List;
 
 /**
  * 搜索行为参数
  */
-public class SerachAction extends Action{
+public class SearchAction extends Action{
     /**
      * 搜索词组
      */
+    @FieldStatus(required = true)
     private List<String> queries;
 
-    public SerachAction() {
+    public SearchAction() {
         super(Type.SEARCH);
     }
 

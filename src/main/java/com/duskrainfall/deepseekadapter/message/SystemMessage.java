@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -9,11 +10,13 @@ public class SystemMessage extends Message {
     /**
      * 消息内容
      */
+    @FieldStatus(required = true)
     private String content;
 
     /**
      * 区分相同角色的参与者
      */
+    @FieldStatus
     @Nullable
     private String name;
 

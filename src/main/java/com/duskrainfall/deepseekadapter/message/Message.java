@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.message;
 
+import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.utils.ReflectHelper;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -31,6 +32,7 @@ public abstract class Message {
         }
     }
 
+    @FieldStatus(required = true)
     private final Role role;
 
     public Message(Role role) {
@@ -41,7 +43,7 @@ public abstract class Message {
      * 将Message子类进行克隆
      * 按类型和字段名进行严格匹配
      * 只有role一致才能成功
-     * @param clazz
+     * @param clazz 目标类
      * @return Message
      */
     public <T extends Message> T cloneTo(Class<T> clazz) {

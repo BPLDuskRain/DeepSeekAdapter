@@ -26,6 +26,10 @@ public class UserMessage extends Message {
     public UserMessage() {
         super(Role.USER);
     }
+    public UserMessage(String content) {
+        super(Role.USER);
+        setContent(content);
+    }
 
     public StringOrArray<ContentPart> getContent() {
         return content;

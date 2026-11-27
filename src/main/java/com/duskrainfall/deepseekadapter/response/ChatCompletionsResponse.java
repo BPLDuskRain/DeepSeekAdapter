@@ -11,7 +11,6 @@ import java.util.List;
  * 上下文补全API响应
  */
 public class ChatCompletionsResponse {
-    private static final String OBJECT_TYPE = "chat.completion";
 
     public static class Choice {
         /**
@@ -483,7 +482,6 @@ public class ChatCompletionsResponse {
         return object;
     }
     public void setObject(String object) {
-        if (!OBJECT_TYPE.equals(object)) throw new IllegalArgumentException("Invalid object type: " + object);
         this.object = object;
     }
 

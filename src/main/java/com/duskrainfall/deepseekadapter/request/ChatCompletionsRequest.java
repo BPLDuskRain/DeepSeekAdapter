@@ -335,6 +335,10 @@ public class ChatCompletionsRequest {
     @Nullable
     private String userId;
 
+    public ChatCompletionsRequest(Model model, List<Message> messages) {
+        this.model = model;
+        this.messages = messages;
+    }
 
     public Model getModel() {
         return model;

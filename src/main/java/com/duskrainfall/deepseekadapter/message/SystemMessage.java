@@ -24,6 +24,11 @@ public class SystemMessage extends Message {
         super(Role.SYSTEM);
     }
 
+    public SystemMessage(String content) {
+        super(Role.SYSTEM);
+        setContent(content);
+    }
+
     public String getContent() {
         return content;
     }

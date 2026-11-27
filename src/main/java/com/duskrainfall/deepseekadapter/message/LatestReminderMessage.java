@@ -18,6 +18,11 @@ public class LatestReminderMessage extends Message {
         super(Role.LATEST_REMINDER);
     }
 
+    public LatestReminderMessage(String content) {
+        super(Role.LATEST_REMINDER);
+        setContent(content);
+    }
+
     public String getContent() {
         return content;
     }

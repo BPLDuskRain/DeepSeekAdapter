@@ -47,12 +47,17 @@ public final class HttpSender {
         }
     }
 
-    // 强制要求请求体为JSON格式
     private static Request.Builder newRequestBuilder(HttpUrl url, String apiKey) {
+        return newRequestBuilder(url, apiKey, false);
+    }
+    private static Request.Builder newRequestBuilder(HttpUrl url, String apiKey, boolean stream) {
         if (url == null) throw new IllegalArgumentException("URL不能为空");
-        return new Request.Builder().url(url)
-                .header("Accept", "application/json")
+
+        Request.Builder builder = new Request.Builder().url(url)
                 .header("Authorization", "Bearer " + apiKey);
+
+        if (stream) return builder.header("Accept", "text/event-stream");
+        else return builder.header("Accept", "application/json");
     }
 
     // 只支持将Object转换为JSON String，传入JSON格式的String会被再次JSON化
@@ -78,7 +83,9 @@ public final class HttpSender {
      * @return HttpResult
      */
     public HttpResult get(HttpUrl url) {
-        return execute(newRequestBuilder(url, apiKey).get().build());
+        return execute(newRequestBuilder(url, apiKey)
+                .get().build()
+        );
     }
 
     /**
@@ -96,7 +103,9 @@ public final class HttpSender {
      * @return HttpResult
      */
     public HttpResult post(HttpUrl url, Object body) {
-        return execute(newRequestBuilder(url, apiKey).post(RequestBody.create(serializeBody(body), JSON)).build());
+        return execute(newRequestBuilder(url, apiKey)
+                .post(RequestBody.create(serializeBody(body), JSON)).build()
+        );
     }
 
     /**
@@ -114,7 +123,9 @@ public final class HttpSender {
      * @return HttpResult
      */
     public HttpResult put(HttpUrl url, Object body) {
-        return execute(newRequestBuilder(url, apiKey).put(RequestBody.create(serializeBody(body), JSON)).build());
+        return execute(newRequestBuilder(url, apiKey)
+                .put(RequestBody.create(serializeBody(body), JSON)).build()
+        );
     }
 
     /**
@@ -129,15 +140,55 @@ public final class HttpSender {
      * @return HttpResult
      */
     public HttpResult delete(HttpUrl url) {
-        return execute(newRequestBuilder(url, apiKey).delete().build());
+        return execute(newRequestBuilder(url, apiKey)
+                .delete().build()
+        );
     }
 
     private HttpResult execute(Request request) {
         try(Response response = CLIENT.newCall(request).execute()) {
-            return HttpParser.parse(response);
+            return HttpParser.parseJson(response);
         } catch (IOException e) {
             throw new RestfulException("HTTP请求执行失败",
                     RestfulException.IO_FAILED, request.method(), request.url().toString(), null, e);
+        }
+    }
+
+    /**
+     * POST请求（流式） 省参调用baseUrl
+     * @param body 请求体
+     * @return HttpStream
+     */
+    public HttpStream streamPost(Object body) {
+        return streamPost(buildUrl(), body);
+    }
+    /**
+     * POST请求（流式）
+     * @param url 完整URL
+     * @param body 请求体
+     * @return HttpStream
+     */
+    public HttpStream streamPost(HttpUrl url, Object body) {
+        return streamExecute(newRequestBuilder(url, apiKey, true)
+                .post(RequestBody.create(serializeBody(body), JSON)).build()
+        );
+    }
+
+    private HttpStream streamExecute(Request request) {
+        // 需要保留response，不然httpStream迭代器拿不出数据
+        Response response = null;
+        try {
+            Call call = CLIENT.newCall(request);
+            response = call.execute();
+            HttpStream stream = HttpParser.parseStream(call, response);
+            response = null; // 引用转移，正常执行不由finally关闭
+            return stream;
+        } catch (IOException e) {
+            throw new RestfulException("HTTP请求执行失败",
+                    RestfulException.IO_FAILED, request.method(), request.url().toString(), null, e);
+        }
+        finally {
+            if (response != null) response.close();
         }
     }
 

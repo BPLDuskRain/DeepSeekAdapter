@@ -340,6 +340,12 @@ public class ChatCompletionsRequest {
         this.messages = messages;
     }
 
+    public ChatCompletionsRequest(Model model, List<Message> messages, @Nullable List<Tool> tools) {
+        this.model = model;
+        this.messages = messages;
+        this.tools = tools;
+    }
+
     public Model getModel() {
         return model;
     }

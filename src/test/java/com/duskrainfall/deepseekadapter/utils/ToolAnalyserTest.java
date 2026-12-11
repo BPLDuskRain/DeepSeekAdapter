@@ -10,6 +10,7 @@ import com.duskrainfall.deepseekadapter.tool.Tool;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.HashSet;
@@ -87,6 +88,14 @@ class ToolAnalyserTest {
     }
 
     @Test
+    void shouldKeepJavaNameAsToolParamName() {
+        assertEquals("userName", ArgumentTransformer.toJsonName("userName"));
+        assertEquals("pageNo", ArgumentTransformer.toJsonName("pageNo"));
+        assertEquals("renamedMode", ArgumentTransformer.toJsonName("renamedMode"));
+        assertEquals("tags", ArgumentTransformer.toJsonName("tags"));
+    }
+
+    @Test
     void shouldParseToolMethodToFunctionTool() {
         List<Tool> tools = ToolAnalyser.addTools(new DemoTools());
         assertEquals(1, tools.size());
@@ -104,12 +113,13 @@ class ToolAnalyserTest {
         assertEquals(JSONSchema.JsonType.OBJECT, parameters.getType());
         assertNotNull(parameters.getProperties());
 
+        // 方法参数名保持 Java 小驼峰
         assertEquals(
-                Set.of("query", "page_no", "page_size"),
+                Set.of("query", "pageNo", "pageSize"),
                 parameters.getProperties().keySet()
         );
         assertEquals(
-                Set.of("query", "page_no"),
+                Set.of("query", "pageNo"),
                 new HashSet<>(parameters.getRequired())
         );
 
@@ -119,16 +129,17 @@ class ToolAnalyserTest {
         assertEquals("查询条件", query.getDescription());
         assertNotNull(query.getProperties());
 
+        // 对象字段名同样保持小驼峰
         assertEquals(
-                Set.of("user_name", "age", "mode", "renamed_mode", "code", "tags"),
+                Set.of("userName", "age", "mode", "renamedMode", "code", "tags"),
                 query.getProperties().keySet()
         );
         assertEquals(
-                Set.of("user_name", "mode", "renamed_mode", "code", "tags"),
+                Set.of("userName", "mode", "renamedMode", "code", "tags"),
                 new HashSet<>(query.getRequired())
         );
 
-        JSONSchema userName = query.getProperties().get("user_name");
+        JSONSchema userName = query.getProperties().get("userName");
         assertEquals(JSONSchema.JsonType.STRING, userName.getType());
         assertEquals("用户名", userName.getDescription());
 
@@ -136,14 +147,15 @@ class ToolAnalyserTest {
         assertEquals(JSONSchema.JsonType.INTEGER, age.getType());
         assertFalse(query.getRequired().contains("age"));
 
-        JSONSchema pageNo = parameters.getProperties().get("page_no");
+        JSONSchema pageNo = parameters.getProperties().get("pageNo");
         assertEquals(JSONSchema.JsonType.INTEGER, pageNo.getType());
 
-        JSONSchema pageSize = parameters.getProperties().get("page_size");
+        JSONSchema pageSize = parameters.getProperties().get("pageSize");
         assertEquals(JSONSchema.JsonType.INTEGER, pageSize.getType());
-        assertFalse(parameters.getRequired().contains("page_size"));
+        assertFalse(parameters.getRequired().contains("pageSize"));
 
-        assertFalse(parameters.getProperties().containsKey("trace_id"));
+        // @ToolIgnore 的参数不进入 schema
+        assertFalse(parameters.getProperties().containsKey("traceId"));
     }
 
     @Test
@@ -156,7 +168,7 @@ class ToolAnalyserTest {
         assertEquals(JSONSchema.JsonType.STRING, mode.getType());
         assertEquals(List.of("FAST", "SLOW"), mode.getEnumValues());
 
-        JSONSchema renamedMode = properties.get("renamed_mode");
+        JSONSchema renamedMode = properties.get("renamedMode");
         assertEquals(JSONSchema.JsonType.STRING, renamedMode.getType());
         assertEquals(List.of("fast", "slow"), renamedMode.getEnumValues());
 
@@ -180,14 +192,21 @@ class ToolAnalyserTest {
     }
 
     @Test
-    void shouldSerializeToolToJson() throws Exception {
+    void shouldSerializeToolToJson() {
         List<Tool> tools = ToolAnalyser.addTools(new DemoTools());
-        String json = JsonMapper.builder().build().writeValueAsString(tools.get(0));
 
-        System.out.println(json);
+        // 复刻 InternalJackson 写死的全局策略：工具参数名写在 Map 的 key 上，不会被策略改写
+        String json = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build()
+                .writeValueAsString(tools.get(0));
 
         assertTrue(json.contains("\"name\":\"search_user\""));
-        assertTrue(json.contains("\"user_name\""));
+        assertTrue(json.contains("\"userName\""));
+        assertTrue(json.contains("\"pageNo\""));
+        assertTrue(json.contains("\"pageSize\""));
+        assertFalse(json.contains("\"user_name\""));
+        assertFalse(json.contains("\"page_no\""));
         assertTrue(json.contains("\"enum\""));
         assertTrue(json.contains("\"FAST\""));
     }

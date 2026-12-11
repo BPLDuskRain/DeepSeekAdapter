@@ -8,15 +8,13 @@ import tools.jackson.databind.PropertyNamingStrategy;
  */
 public final class ArgumentTransformer {
 
-    static class Strategy extends PropertyNamingStrategies.SnakeCaseStrategy {
+    static class Strategy extends PropertyNamingStrategies.LowerCamelCaseStrategy {
         public String transform(String name) {
             return super.translate(name);
         }
     }
 
     private static final Strategy STRATEGY = new Strategy();
-
-    public static final PropertyNamingStrategy NAME_STRATEGY = STRATEGY;
 
     private ArgumentTransformer() {}
 

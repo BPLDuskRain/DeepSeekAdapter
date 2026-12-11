@@ -5,7 +5,6 @@ import com.duskrainfall.deepseekadapter.message.*;
 import com.duskrainfall.deepseekadapter.request.ChatCompletionsRequest;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.tool.Tool;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
 
 import java.util.ArrayList;
 import java.util.List;

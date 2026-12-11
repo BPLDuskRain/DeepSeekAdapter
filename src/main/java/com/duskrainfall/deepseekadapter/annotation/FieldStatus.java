@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
  *
  */
 @Target(ElementType.FIELD)
-@Retention(RetentionPolicy.CLASS)
+@Retention(RetentionPolicy.RUNTIME)
 public @interface FieldStatus {
 
     boolean required() default false;

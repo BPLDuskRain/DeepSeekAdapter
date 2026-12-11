@@ -6,8 +6,8 @@ import com.duskrainfall.deepseekadapter.serializer.StringOrArraySerializer;
 import com.duskrainfall.deepseekadapter.union.EnumOrObject;
 import com.duskrainfall.deepseekadapter.union.ObjectOrArray;
 import com.duskrainfall.deepseekadapter.union.StringOrArray;
+import com.duskrainfall.deepseekadapter.utils.ArgumentTransformer;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
@@ -20,7 +20,7 @@ final class InternalJackson {
 
     private static final JsonMapper MAPPER = JsonMapper.builder()
             // 小驼峰转下划线
-            .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            .propertyNamingStrategy(ArgumentTransformer.NAME_STRATEGY)
             // 不序列化null
             .changeDefaultPropertyInclusion(include -> include.withValueInclusion(JsonInclude.Include.NON_NULL))
             .addModule(new SimpleModule("UnionType")

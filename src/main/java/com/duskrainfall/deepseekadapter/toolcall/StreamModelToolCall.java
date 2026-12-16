@@ -2,6 +2,7 @@ package com.duskrainfall.deepseekadapter.toolcall;
 
 import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
+import com.duskrainfall.deepseekadapter.tool.Tool;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -22,7 +23,7 @@ public class StreamModelToolCall {
 
     @FieldStatus
     @Nullable
-    private ModelToolCall.Type type;
+    private Tool.Type type;
     /**
      * 模型调用的 function
      */
@@ -46,10 +47,10 @@ public class StreamModelToolCall {
     }
 
     @Nullable
-    public ModelToolCall.Type getType() {
+    public Tool.Type getType() {
         return type;
     }
-    public void setType(@Nullable ModelToolCall.Type type) {
+    public void setType(@Nullable Tool.Type type) {
         this.type = type;
     }
 

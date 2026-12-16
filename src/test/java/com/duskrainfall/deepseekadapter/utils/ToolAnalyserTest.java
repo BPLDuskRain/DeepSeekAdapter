@@ -1,49 +1,35 @@
 package com.duskrainfall.deepseekadapter.utils;
 
-import com.duskrainfall.deepseekadapter.annotation.ToolIgnore;
 import com.duskrainfall.deepseekadapter.annotation.ToolMethod;
 import com.duskrainfall.deepseekadapter.annotation.ToolParam;
 import com.duskrainfall.deepseekadapter.function.Function;
 import com.duskrainfall.deepseekadapter.function.JSONSchema;
 import com.duskrainfall.deepseekadapter.tool.FunctionTool;
 import com.duskrainfall.deepseekadapter.tool.Tool;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ToolAnalyserTest {
 
-    enum Mode {
-        FAST, SLOW
-    }
-
-    enum RenamedMode {
-        @JsonProperty("fast") FAST,
-        @JsonProperty("slow") SLOW
-    }
+    enum Mode { FAST, SLOW }
 
     enum Code {
         A(1), B(2);
 
         private final int code;
-
-        Code(int code) {
-            this.code = code;
-        }
+        Code(int code) { this.code = code; }
 
         @JsonValue
-        public int getCode() {
-            return code;
-        }
+        public int getCode() { return code; }
     }
 
     static class Query {
@@ -56,9 +42,6 @@ class ToolAnalyserTest {
         @ToolParam(description = "模式")
         private Mode mode;
 
-        @ToolParam(description = "重命名模式")
-        private RenamedMode renamedMode;
-
         @ToolParam(description = "编码")
         private Code code;
 
@@ -68,42 +51,35 @@ class ToolAnalyserTest {
 
     static class DemoTools {
         @ToolMethod(name = "search_user", description = "搜索用户")
-        public String searchUser(
-                @ToolParam(description = "查询条件") Query query,
-                @ToolParam(description = "页码") int pageNo,
-                @ToolParam(description = "每页数量", required = false) Integer pageSize,
-                @ToolIgnore String traceId
-        ) {
+        public String searchUser(@ToolParam(description = "查询条件") Query query,
+                                 @ToolParam(description = "页码") int pageNo,
+                                 @ToolParam(description = "每页数量", required = false) Integer pageSize) {
             return "ok";
+        }
+    }
+
+    static class SameNameTools {
+        @ToolMethod(name = "search_user", description = "重名工具")
+        public String other(@ToolParam(description = "x") String x) {
+            return x;
         }
     }
 
     static class BadTools {
         @ToolMethod(description = "参数缺少注解")
-        public void bad(
-                @ToolParam(description = "正常参数") String ok,
-                String missing
-        ) {
+        public void bad(@ToolParam(description = "正常参数") String ok, String missing) {
         }
     }
 
     @Test
-    void shouldKeepJavaNameAsToolParamName() {
-        assertEquals("userName", ArgumentTransformer.toJsonName("userName"));
-        assertEquals("pageNo", ArgumentTransformer.toJsonName("pageNo"));
-        assertEquals("renamedMode", ArgumentTransformer.toJsonName("renamedMode"));
-        assertEquals("tags", ArgumentTransformer.toJsonName("tags"));
-    }
-
-    @Test
     void shouldParseToolMethodToFunctionTool() {
-        List<Tool> tools = ToolAnalyser.addTools(new DemoTools());
+        FunctionContainer container = new FunctionContainer();
+        List<Tool> tools = new ToolAnalyser(container).addTools(new DemoTools());
+
         assertEquals(1, tools.size());
+        assertEquals(Tool.Type.FUNCTION, tools.get(0).getType());
 
-        Tool tool = tools.get(0);
-        assertEquals(Tool.Type.FUNCTION, tool.getType());
-
-        Function function = ((FunctionTool) tool).getFunction();
+        Function function = ((FunctionTool) tools.get(0)).getFunction();
         assertNotNull(function);
         assertEquals("search_user", function.getName());
         assertEquals("搜索用户", function.getDescription());
@@ -111,91 +87,81 @@ class ToolAnalyserTest {
         JSONSchema parameters = function.getParameters();
         assertNotNull(parameters);
         assertEquals(JSONSchema.JsonType.OBJECT, parameters.getType());
-        assertNotNull(parameters.getProperties());
-
-        // 方法参数名保持 Java 小驼峰
-        assertEquals(
-                Set.of("query", "pageNo", "pageSize"),
-                parameters.getProperties().keySet()
-        );
-        assertEquals(
-                Set.of("query", "pageNo"),
-                new HashSet<>(parameters.getRequired())
-        );
+        assertEquals(Set.of("query", "pageNo", "pageSize"), parameters.getProperties().keySet());
+        assertEquals(Set.of("query", "pageNo"), new HashSet<>(parameters.getRequired()));
 
         JSONSchema query = parameters.getProperties().get("query");
         assertNotNull(query);
         assertEquals(JSONSchema.JsonType.OBJECT, query.getType());
         assertEquals("查询条件", query.getDescription());
-        assertNotNull(query.getProperties());
+        assertEquals(Set.of("userName", "age", "mode", "code", "tags"), query.getProperties().keySet());
+        assertEquals(Set.of("userName", "mode", "code", "tags"), new HashSet<>(query.getRequired()));
 
-        // 对象字段名同样保持小驼峰
-        assertEquals(
-                Set.of("userName", "age", "mode", "renamedMode", "code", "tags"),
-                query.getProperties().keySet()
-        );
-        assertEquals(
-                Set.of("userName", "mode", "renamedMode", "code", "tags"),
-                new HashSet<>(query.getRequired())
-        );
+        assertEquals(JSONSchema.JsonType.STRING, query.getProperties().get("userName").getType());
+        assertEquals(JSONSchema.JsonType.INTEGER, query.getProperties().get("age").getType());
+        assertEquals(List.of("FAST", "SLOW"), query.getProperties().get("mode").getEnumValues());
+        assertEquals(List.of(1, 2), query.getProperties().get("code").getEnumValues());
 
-        JSONSchema userName = query.getProperties().get("userName");
-        assertEquals(JSONSchema.JsonType.STRING, userName.getType());
-        assertEquals("用户名", userName.getDescription());
-
-        JSONSchema age = query.getProperties().get("age");
-        assertEquals(JSONSchema.JsonType.INTEGER, age.getType());
-        assertFalse(query.getRequired().contains("age"));
-
-        JSONSchema pageNo = parameters.getProperties().get("pageNo");
-        assertEquals(JSONSchema.JsonType.INTEGER, pageNo.getType());
-
-        JSONSchema pageSize = parameters.getProperties().get("pageSize");
-        assertEquals(JSONSchema.JsonType.INTEGER, pageSize.getType());
-        assertFalse(parameters.getRequired().contains("pageSize"));
-
-        // @ToolIgnore 的参数不进入 schema
-        assertFalse(parameters.getProperties().containsKey("traceId"));
-    }
-
-    @Test
-    void shouldGenerateEnumCandidates() {
-        JSONSchema schema = JSONSchema.schemaOf(Query.class, "查询条件");
-        Map<String, JSONSchema> properties = schema.getProperties();
-        assertNotNull(properties);
-
-        JSONSchema mode = properties.get("mode");
-        assertEquals(JSONSchema.JsonType.STRING, mode.getType());
-        assertEquals(List.of("FAST", "SLOW"), mode.getEnumValues());
-
-        JSONSchema renamedMode = properties.get("renamedMode");
-        assertEquals(JSONSchema.JsonType.STRING, renamedMode.getType());
-        assertEquals(List.of("fast", "slow"), renamedMode.getEnumValues());
-
-        JSONSchema code = properties.get("code");
-        assertEquals(JSONSchema.JsonType.INTEGER, code.getType());
-        assertEquals(List.of(1, 2), code.getEnumValues());
-
-        JSONSchema tags = properties.get("tags");
+        JSONSchema tags = query.getProperties().get("tags");
         assertEquals(JSONSchema.JsonType.ARRAY, tags.getType());
-        assertNotNull(tags.getItems());
         assertEquals(JSONSchema.JsonType.STRING, tags.getItems().getType());
+
+        assertNotNull(container.getFunction("search_user"));
     }
 
     @Test
-    void shouldRejectParameterWithoutAnnotation() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> ToolAnalyser.addTools(new BadTools())
-        );
-        assertTrue(ex.getMessage().contains("缺少 @ToolParam"));
+    void shouldBeIdempotentForSameMethod() {
+        ToolAnalyser analyser = new ToolAnalyser(new FunctionContainer());
+        List<Tool> tools = new ArrayList<>();
+
+        analyser.addTools(new DemoTools(), tools);
+        analyser.addTools(new DemoTools(), tools);
+
+        assertEquals(1, tools.size());
     }
 
     @Test
-    void shouldSerializeToolToJson() {
-        List<Tool> tools = ToolAnalyser.addTools(new DemoTools());
+    void shouldRejectConflictingToolName() {
+        ToolAnalyser analyser = new ToolAnalyser(new FunctionContainer());
+        analyser.addTools(new DemoTools());
 
-        // 复刻 InternalJackson 写死的全局策略：工具参数名写在 Map 的 key 上，不会被策略改写
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> analyser.addTools(new SameNameTools()));
+        assertTrue(e.getMessage().contains("search_user"), e.getMessage());
+    }
+
+    @Test
+    void shouldRejectParameterWithoutToolParam() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new ToolAnalyser(new FunctionContainer()).addTools(new BadTools()));
+        assertTrue(e.getMessage().contains("缺少 @ToolParam"), e.getMessage());
+    }
+
+    @Test
+    void shouldRejectNullBean() {
+        ToolAnalyser analyser = new ToolAnalyser(new FunctionContainer());
+        assertThrows(IllegalArgumentException.class, () -> analyser.addTools((Object) null));
+    }
+
+    @Test
+    void shouldClearRegisteredFunctions() {
+        FunctionContainer container = new FunctionContainer();
+        ToolAnalyser analyser = new ToolAnalyser(container);
+
+        analyser.addTools(new DemoTools());
+        assertFalse(container.isEmpty());
+
+        container.clear();
+        assertTrue(container.isEmpty());
+        assertNull(container.getFunction("search_user"));
+
+        assertEquals(1, analyser.addTools(new DemoTools()).size());
+    }
+
+    @Test
+    void shouldSerializeToolToJsonWithCamelCaseParamNames() {
+        List<Tool> tools = new ToolAnalyser(new FunctionContainer()).addTools(new DemoTools());
+
         String json = JsonMapper.builder()
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build()

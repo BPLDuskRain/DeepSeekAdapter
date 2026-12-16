@@ -9,6 +9,7 @@ import com.duskrainfall.deepseekadapter.message.content.ContentAnnotation;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
+import com.duskrainfall.deepseekadapter.tool.Tool;
 import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
 import com.duskrainfall.deepseekadapter.toolcall.ServerToolCall;
 import com.duskrainfall.deepseekadapter.toolcall.StreamModelToolCall;
@@ -98,8 +99,8 @@ public final class StreamAccumulator {
                         String chunkToolCallId = chunkToolCall.getId();
                         if (toolCallId == null && chunkToolCallId != null) toolCallState.call.setId(chunkToolCallId);
 
-                        ModelToolCall.Type toolCallType = toolCallState.call.getType();
-                        ModelToolCall.Type chunkToolCallType = chunkToolCall.getType();
+                        Tool.Type toolCallType = toolCallState.call.getType();
+                        Tool.Type chunkToolCallType = chunkToolCall.getType();
                         if (toolCallType == null && chunkToolCallType != null) toolCallState.call.setType(chunkToolCallType);
 
                         ModelCalledFunction chunkFunction = chunkToolCall.getFunction();

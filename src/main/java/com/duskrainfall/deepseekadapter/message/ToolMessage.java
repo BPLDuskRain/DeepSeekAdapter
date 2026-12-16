@@ -25,6 +25,12 @@ public class ToolMessage extends Message {
         super(Role.TOOL);
     }
 
+    public ToolMessage(String toolCallId, String content) {
+        this();
+        this.setContent(content);
+        this.toolCallId = toolCallId;
+    }
+
     public StringOrArray<ContentPart> getContent() {
         return content;
     }

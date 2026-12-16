@@ -129,7 +129,7 @@ public final class ReflectHelper {
 
         List<Object> values = new ArrayList<>(constants.length);
         for (Object constant : constants) {
-            Object value = null;
+            Object value;
             // 有注解方法
             if (method != null) {
                 try {

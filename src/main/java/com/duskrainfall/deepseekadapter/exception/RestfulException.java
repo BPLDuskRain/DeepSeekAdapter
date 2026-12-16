@@ -4,6 +4,7 @@ package com.duskrainfall.deepseekadapter.exception;
  * RESTful API 请求异常
  */
 public class RestfulException extends RuntimeException {
+    private static final int BODY_PREVIEW_LENGTH = 1024;
     /** -1 表示网络/IO 层失败；-2 表示解析层失败；其余为 HTTP 状态码 */
     public static final int IO_FAILED = -1;
     public static final int PARSE_FAILED = -2;
@@ -37,7 +38,8 @@ public class RestfulException extends RuntimeException {
 
         // 截取1024字符的body
         String preview = (body == null || body.isBlank()) ? ""
-                : " " + (body.length() > 1024 ? body.substring(0, 1024) + "..." : body);
+                : " " + (body.length() <= BODY_PREVIEW_LENGTH ? body
+                         : body.substring(0, BODY_PREVIEW_LENGTH) + "...");
 
         if (statusCode == PARSE_FAILED) return reasonString + codeMiddle + preview;
 

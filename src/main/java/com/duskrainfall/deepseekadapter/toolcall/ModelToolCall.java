@@ -2,29 +2,12 @@ package com.duskrainfall.deepseekadapter.toolcall;
 
 import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
-import com.fasterxml.jackson.annotation.JsonValue;
+import com.duskrainfall.deepseekadapter.tool.Tool;
 
 /**
  * 模型生成的tool调用
  */
 public class ModelToolCall {
-    /**
-     * tool 的类型
-     * 目前仅支持 function
-     */
-    public enum Type {
-        FUNCTION("function");
-
-        private final String value;
-        Type(String value) {
-            this.value = value;
-        }
-        @JsonValue
-        public String getValue() {
-            return value;
-        }
-    }
-
     /**
      * tool 调用的 ID
      */
@@ -32,7 +15,7 @@ public class ModelToolCall {
     private String id;
 
     @FieldStatus(required = true)
-    private Type type;
+    private Tool.Type type;
     /**
      * 模型调用的 function
      */
@@ -46,10 +29,10 @@ public class ModelToolCall {
         this.id = id;
     }
 
-    public Type getType() {
+    public Tool.Type getType() {
         return type;
     }
-    public void setType(Type type) {
+    public void setType(Tool.Type type) {
         this.type = type;
     }
 

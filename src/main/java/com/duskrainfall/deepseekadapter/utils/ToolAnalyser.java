@@ -1,6 +1,5 @@
 package com.duskrainfall.deepseekadapter.utils;
 
-import com.duskrainfall.deepseekadapter.annotation.ToolIgnore;
 import com.duskrainfall.deepseekadapter.annotation.ToolMethod;
 import com.duskrainfall.deepseekadapter.annotation.ToolParam;
 import com.duskrainfall.deepseekadapter.function.Function;
@@ -13,17 +12,22 @@ import java.util.*;
 
 /**
  * 反射解析：把标注了 @ToolMethod 的 Java 方法转换成 FunctionTool
+ * 并自动注入工具容器
  */
 public final class ToolAnalyser {
 
-    private ToolAnalyser() {}
+    private final FunctionContainer functionContainer;
+
+    public ToolAnalyser(FunctionContainer functionContainer) {
+        this.functionContainer = functionContainer;
+    }
 
     /**
      * 解析对象中所有标注了 @ToolMethod 的public方法为工具
      * @param bean 工具持有对象
      * @return List<FunctionTool>
      */
-    public static List<Tool> addTools(Object bean) {
+    public List<Tool> addTools(Object bean) {
         return addTools(bean, new ArrayList<>());
     }
     /**
@@ -32,17 +36,29 @@ public final class ToolAnalyser {
      * @param tools 工具列表
      * @return List<FunctionTool>
      */
-    public static List<Tool> addTools(Object bean, List<Tool> tools) {
+    public List<Tool> addTools(Object bean, List<Tool> tools) {
         if (bean == null) throw new IllegalArgumentException("bean不能为空");
         if (tools == null) return addTools(bean);
-        return addTools(bean.getClass(), tools);
+
+        for (Method method : bean.getClass().getMethods()) {
+            if (!method.isAnnotationPresent(ToolMethod.class)) continue;
+
+            FunctionTool tool = toTool(method);
+            if (functionContainer.addFunction(
+                    tool, method,
+                    args -> method.invoke(bean, args)
+            )) {
+                tools.add(tool);
+            }
+        }
+        return tools;
     }
     /**
      * 解析类中所有标注了 @ToolMethod 的public方法为工具
      * @param clazz 工具类
      * @return List<FunctionTool>
      */
-    public static List<Tool> addTools(Class<?> clazz) {
+    public List<Tool> addTools(Class<?> clazz) {
         return addTools(clazz, new ArrayList<>());
     }
     /**
@@ -51,15 +67,17 @@ public final class ToolAnalyser {
      * @param tools 工具列表
      * @return List<FunctionTool>
      */
-    public static List<Tool> addTools(Class<?> clazz, List<Tool> tools) {
+    public List<Tool> addTools(Class<?> clazz, List<Tool> tools) {
         if (clazz == null) throw new IllegalArgumentException("class不能为空");
         if (tools == null) return addTools(clazz);
 
-        for (Method method : clazz.getMethods()) {
-            if (!method.isAnnotationPresent(ToolMethod.class)) continue;
-            tools.add(toTool(method));
+        Object instance;
+        try {
+            instance = clazz.getDeclaredConstructor().newInstance();
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
         }
-        return tools;
+        return addTools(instance, tools);
     }
 
     /**
@@ -92,10 +110,8 @@ public final class ToolAnalyser {
         for (Parameter parameter : method.getParameters()) {
             ToolParam meta = parameter.getAnnotation(ToolParam.class);
             if (meta == null) {
-                if (parameter.getAnnotation(ToolIgnore.class) != null) continue;
-                else throw new IllegalArgumentException(
+                throw new IllegalArgumentException(
                         "方法缺少 @ToolParam 注解：" + method.getName() + " -> " + parameter.getType()
-                        + " 若无需暴露请标注 @ToolIgnore"
                 );
             }
 

@@ -1,4 +1,4 @@
-package com.duskrainfall.deepseekadapter.utils;
+package com.duskrainfall.deepseekadapter.function;
 
 @FunctionalInterface
 public interface JavaFunction {

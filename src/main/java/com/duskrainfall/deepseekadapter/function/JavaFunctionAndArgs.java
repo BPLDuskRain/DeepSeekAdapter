@@ -1,7 +1,6 @@
 package com.duskrainfall.deepseekadapter.function;
 
 import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
-import com.duskrainfall.deepseekadapter.utils.JavaFunction;
 
 import java.lang.reflect.Parameter;
 

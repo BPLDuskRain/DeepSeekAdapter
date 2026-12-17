@@ -24,13 +24,13 @@ public abstract class ChatCompletionsResponse {
              */
             @FieldStatus
             @Nullable
-            private Integer cachedTokens;
+            private Long cachedTokens;
 
             @Nullable
-            public Integer getCachedTokens() {
+            public Long getCachedTokens() {
                 return cachedTokens;
             }
-            public void setCachedTokens(@Nullable Integer cachedTokens) {
+            public void setCachedTokens(@Nullable Long cachedTokens) {
                 this.cachedTokens = cachedTokens;
             }
         }
@@ -43,28 +43,28 @@ public abstract class ChatCompletionsResponse {
              */
             @FieldStatus
             @Nullable
-            private Integer reasoningTokens;
+            private Long reasoningTokens;
             /**
              * DeepSeek 扩展字段
              * 安全审核产生的 token 数，已包含在 completion_tokens 中
              */
             @FieldStatus
             @Nullable
-            private Integer safetyTokens;
+            private Long safetyTokens;
 
             @Nullable
-            public Integer getReasoningTokens() {
+            public Long getReasoningTokens() {
                 return reasoningTokens;
             }
-            public void setReasoningTokens(@Nullable Integer reasoningTokens) {
+            public void setReasoningTokens(@Nullable Long reasoningTokens) {
                 this.reasoningTokens = reasoningTokens;
             }
 
             @Nullable
-            public Integer getSafetyTokens() {
+            public Long getSafetyTokens() {
                 return safetyTokens;
             }
-            public void setSafetyTokens(@Nullable Integer safetyTokens) {
+            public void setSafetyTokens(@Nullable Long safetyTokens) {
                 this.safetyTokens = safetyTokens;
             }
         }
@@ -131,12 +131,12 @@ public abstract class ChatCompletionsResponse {
          * 模型 completion 产生的 token 数
          */
         @FieldStatus(required = true)
-        private Integer completionTokens;
+        private Long completionTokens;
         /**
          * 用户 prompt 所包含的 token 数
          */
         @FieldStatus(required = true)
-        private Integer promptTokens;
+        private Long promptTokens;
         /**
          * prompt tokens 的详细信息
          */
@@ -146,17 +146,17 @@ public abstract class ChatCompletionsResponse {
          * 用户 prompt 中，命中上下文缓存的 token 数
          */
         @FieldStatus(required = true)
-        private Integer promptCacheHitTokens;
+        private Long promptCacheHitTokens;
         /**
          * 用户 prompt 中，未命中上下文缓存的 token 数
          */
         @FieldStatus(required = true)
-        private Integer promptCacheMissTokens;
+        private Long promptCacheMissTokens;
         /**
          * 该请求中所有 token 的数量
          */
         @FieldStatus(required = true)
-        private Integer totalTokens;
+        private Long totalTokens;
         /**
          * completion tokens 的详细信息
          */
@@ -170,17 +170,17 @@ public abstract class ChatCompletionsResponse {
         @Nullable
         private ServerToolUse serverToolUse;
 
-        public Integer getCompletionTokens() {
+        public Long getCompletionTokens() {
             return completionTokens;
         }
-        public void setCompletionTokens(Integer completionTokens) {
+        public void setCompletionTokens(Long completionTokens) {
             this.completionTokens = completionTokens;
         }
 
-        public Integer getPromptTokens() {
+        public Long getPromptTokens() {
             return promptTokens;
         }
-        public void setPromptTokens(Integer promptTokens) {
+        public void setPromptTokens(Long promptTokens) {
             this.promptTokens = promptTokens;
         }
 
@@ -191,24 +191,24 @@ public abstract class ChatCompletionsResponse {
             this.promptTokensDetails = promptTokensDetails;
         }
 
-        public Integer getPromptCacheHitTokens() {
+        public Long getPromptCacheHitTokens() {
             return promptCacheHitTokens;
         }
-        public void setPromptCacheHitTokens(Integer promptCacheHitTokens) {
+        public void setPromptCacheHitTokens(Long promptCacheHitTokens) {
             this.promptCacheHitTokens = promptCacheHitTokens;
         }
 
-        public Integer getPromptCacheMissTokens() {
+        public Long getPromptCacheMissTokens() {
             return promptCacheMissTokens;
         }
-        public void setPromptCacheMissTokens(Integer promptCacheMissTokens) {
+        public void setPromptCacheMissTokens(Long promptCacheMissTokens) {
             this.promptCacheMissTokens = promptCacheMissTokens;
         }
 
-        public Integer getTotalTokens() {
+        public Long getTotalTokens() {
             return totalTokens;
         }
-        public void setTotalTokens(Integer totalTokens) {
+        public void setTotalTokens(Long totalTokens) {
             this.totalTokens = totalTokens;
         }
 

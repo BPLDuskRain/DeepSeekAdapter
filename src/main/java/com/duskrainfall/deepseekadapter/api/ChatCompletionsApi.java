@@ -47,19 +47,20 @@ public class ChatCompletionsApi {
 
     private LatestReminderMessage latestReminderMessage;
 
-    private int depth = 0;
-
     public ChatCompletionsApi(String apiKeyName) {
         this.httpSender = new HttpSender(BASE_URL, apiKeyName);
     }
 
     /**
-     * 非流式单次会话
+     * 单次会话-非流式
      * @param model 模型名
      * @param userMessageString 用户信息
      * @return 非流式响应
      */
-    public ChatCompletionsNoStreamResponse singleChat(ChatCompletionsRequest.Model model, String userMessageString) {
+    public ChatCompletionsNoStreamResponse singleChat(
+            ChatCompletionsRequest.Model model,
+            String userMessageString
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
 
@@ -67,20 +68,23 @@ public class ChatCompletionsApi {
     }
 
     /**
-     * 流式单次会话
+     * 单次会话-流式
      * 返回原始流，需要调用方自行遍历流取出数据
      * @param model 模型名
      * @param userMessageString 用户信息
      * @return 流式响应流
      */
-    public ChatCompletionsStream streamSingleChat(ChatCompletionsRequest.Model model, String userMessageString) {
+    public ChatCompletionsStream streamSingleChat(
+            ChatCompletionsRequest.Model model,
+            String userMessageString
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
 
         return streamChat(new ChatCompletionsRequest(model, buildSingleMessages(userMessageString), tools));
     }
     /**
-     * 流式单次会话
+     * 单次会话-流式
      * 传入监听器自动处理
      * @param model 模型名
      * @param userMessageString 用户信息
@@ -93,14 +97,9 @@ public class ChatCompletionsApi {
     ) {
         if (listener == null) throw new IllegalArgumentException("Listener must be notnull.");
 
-        try (ChatCompletionsStream stream = streamSingleChat(model, userMessageString)) {
-            StreamAccumulator accumulator = new StreamAccumulator();
-            listener.onStart();
-            for (ChatCompletionsStreamResponse chunk : stream) {
-                accumulator.accept(chunk);
-                listener.onChunk(chunk);
-            }
-            listener.onComplete(accumulator.build());
+        try {
+            ChatCompletionsNoStreamResponse response = consumeStream(streamSingleChat(model, userMessageString), listener);
+            listener.onComplete(response);
         } catch (Exception e) {
             listener.onError(e); throw e;
         }
@@ -116,13 +115,29 @@ public class ChatCompletionsApi {
         return requestMessages;
     }
 
+    private ChatCompletionsNoStreamResponse consumeStream(ChatCompletionsStream stream, ChatCompletionsStreamListener listener) {
+        try (stream) {
+            StreamAccumulator accumulator = new StreamAccumulator();
+            listener.onStart();
+            for (ChatCompletionsStreamResponse chunk : stream) {
+                accumulator.accept(chunk);
+                listener.onChunk(chunk);
+            }
+            return accumulator.build();
+        }
+    }
+
     /**
-     * 非流式多轮会话，用户轮，需先设置lastMessage
+     * 多轮会话-非流式-用户轮
+     * 需手动设置lastMessage
      * @param model 模型名
      * @param userMessageString 用户信息
      * @return 非流式响应
      */
-    public ChatCompletionsNoStreamResponse multiChat(ChatCompletionsRequest.Model model, String userMessageString) {
+    public ChatCompletionsNoStreamResponse multiChat(
+            ChatCompletionsRequest.Model model,
+            String userMessageString
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
 
@@ -134,12 +149,16 @@ public class ChatCompletionsApi {
         }
     }
     /**
-     * 非流式多轮会话，工具轮
+     * 多轮会话-非流式-工具轮
+     * 需手动设置lastMessage
      * @param model 模型名
      * @param toolMessages 调用结果
      * @return 非流式响应
      */
-    public ChatCompletionsNoStreamResponse multiChat(ChatCompletionsRequest.Model model, List<ToolMessage> toolMessages) {
+    public ChatCompletionsNoStreamResponse multiChat(
+            ChatCompletionsRequest.Model model,
+            List<ToolMessage> toolMessages
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
 
         int index = messages.size();
@@ -151,13 +170,17 @@ public class ChatCompletionsApi {
     }
 
     /**
-     * 流式多轮会话，用户轮，需先设置lastMessage
+     * 多轮会话-流式-用户轮
+     * 需先设置lastMessage
      * 返回原始流，需要调用方自行遍历流取出数据
      * @param model 模型名
      * @param userMessageString 用户信息
      * @return 流式响应流
      */
-    public ChatCompletionsStream streamMultiChat(ChatCompletionsRequest.Model model, String userMessageString) {
+    public ChatCompletionsStream streamMultiChat(
+            ChatCompletionsRequest.Model model,
+            String userMessageString
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
 
@@ -169,13 +192,17 @@ public class ChatCompletionsApi {
         }
     }
     /**
-     * 流式多轮会话，工具轮
+     * 多轮会话-流式-工具轮
+     * 需先设置lastMessage
      * 返回原始流，需要调用方自行遍历流取出数据
      * @param model 模型名
      * @param toolMessages 调用结果
      * @return 流式响应流
      */
-    public ChatCompletionsStream streamMultiChat(ChatCompletionsRequest.Model model, List<ToolMessage> toolMessages) {
+    public ChatCompletionsStream streamMultiChat(
+            ChatCompletionsRequest.Model model,
+            List<ToolMessage> toolMessages
+    ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
 
         int index = messages.size();
@@ -186,10 +213,12 @@ public class ChatCompletionsApi {
         }
     }
     /**
-     * 流式多轮会话，自动设置lastMessage
-     * 传入监听器自动处理
+     * 多轮会话-流式
+     * 自动设置lastMessage
+     * 依赖传入的监听器进行业务处理
      * @param model 模型名
      * @param userMessageString 用户信息
+     * @param listener 监听器
      */
     public void streamMultiChat(
             ChatCompletionsRequest.Model model,
@@ -198,60 +227,21 @@ public class ChatCompletionsApi {
     ) {
         if (listener == null) throw new IllegalArgumentException("Listener must be notnull.");
 
-        try (ChatCompletionsStream stream = streamMultiChat(model, userMessageString)) {
-            StreamAccumulator accumulator = new StreamAccumulator();
-            listener.onStart();
-            for (ChatCompletionsStreamResponse chunk : stream) {
-                accumulator.accept(chunk);
-                listener.onChunk(chunk);
-            }
-            ChatCompletionsNoStreamResponse response = accumulator.build();
-            ChatCompletionsResult result = ChatCompletionsResult.of(response);
-            lastMessage = result.getMessage();
-            listener.onComplete(response);
+        try {
+            int depth = 0;
 
-            if (result.isToolCall()) {
-                if (depth < MAX_DEPTH) {
-                    depth++;
+            ChatCompletionsStream stream = streamMultiChat(model, userMessageString);
+            // 进入流解析循环：入口是用户轮
+            while (true) {
+                ChatCompletionsNoStreamResponse response = consumeStream(stream, listener);
+                ChatCompletionsResult result = ChatCompletionsResult.of(response);
+                lastMessage = result.getMessage();
+                listener.onComplete(response);
 
-                    streamMultiChat(model, executeTools(result.getToolCalls()), listener);
-                }
-            }
-            else {
-                depth = 0;
-            }
-        } catch (Exception e) {
-            listener.onError(e); throw e;
-        }
-    }
-    private void streamMultiChat(
-            ChatCompletionsRequest.Model model,
-            List<ToolMessage> toolMessages,
-            ChatCompletionsStreamListener listener
-    ) {
-        if (listener == null) throw new IllegalArgumentException("Listener must be notnull.");
-
-        try (ChatCompletionsStream stream = streamMultiChat(model, toolMessages)) {
-            StreamAccumulator accumulator = new StreamAccumulator();
-            listener.onStart();
-            for (ChatCompletionsStreamResponse chunk : stream) {
-                accumulator.accept(chunk);
-                listener.onChunk(chunk);
-            }
-            ChatCompletionsNoStreamResponse response = accumulator.build();
-            ChatCompletionsResult result = ChatCompletionsResult.of(response);
-            lastMessage = result.getMessage();
-            listener.onComplete(response);
-
-            if (result.isToolCall()) {
-                if (depth < MAX_DEPTH) {
-                    depth++;
-
-                    streamMultiChat(model, executeTools(result.getToolCalls()), listener);
-                }
-            }
-            else {
-                depth = 0;
+                if (!result.isToolCall() || depth >= MAX_DEPTH) break;
+                // 进入下一轮工具调用
+                depth++;
+                stream = streamMultiChat(model, executeTools(result.getToolCalls()));
             }
         } catch (Exception e) {
             listener.onError(e); throw e;
@@ -293,6 +283,17 @@ public class ChatCompletionsApi {
         return new ArrayList<>(messages);
     }
 
+    private void rollback(int index) {
+        while (messages.size() > index) {
+            messages.remove(messages.size() - 1);
+        }
+    }
+
+    /**
+     * 基础非流式调用
+     * @param request ChatCompletions API 请求
+     * @return 非流式响应
+     */
     public ChatCompletionsNoStreamResponse chat(ChatCompletionsRequest request) {
         if (request == null) throw new IllegalArgumentException("Request must be notnull.");
         request.setStream(false);
@@ -300,29 +301,44 @@ public class ChatCompletionsApi {
         return httpSender.post(request).getBodyAs(ChatCompletionsNoStreamResponse.class);
     }
 
+    /**
+     * 基础流式调用
+     * @param request ChatCompletions API 请求
+     * @return 流式响应流
+     */
     public ChatCompletionsStream streamChat(ChatCompletionsRequest request) {
         if (request == null) throw new IllegalArgumentException("Request must be notnull.");
         request.setStream(true);
         return new ChatCompletionsStream(httpSender.streamPost(request));
     }
 
-    private void rollback(int index) {
-        while (messages.size() > index) {
-            messages.remove(messages.size() - 1);
-        }
-    }
-
+    /**
+     * 将对象标注的工具方法加入工具列表
+     * @param bean 实例对象
+     */
     public void addTools(Object bean) {
         toolAnalyser.addTools(bean, tools);
     }
+    /**
+     * 将该类标注的工具方法加入工具列表
+     * @param clazz Class对象
+     */
     public void addTools(Class<?> clazz) {
         toolAnalyser.addTools(clazz, tools);
     }
+    /**
+     * 清空工具列表
+     */
     public void clearTools() {
         tools.clear();
         functionContainer.clear();
     }
 
+    /**
+     * 执行传入的工具调用
+     * @param toolCalls 模型工具调用
+     * @return 工具消息
+     */
     public List<ToolMessage> executeTools(List<ModelToolCall> toolCalls) {
         List<ToolMessage> toolMessages = new ArrayList<>();
         Map<String, String> execute = toolCallAnalyser.execute(toolCalls);

@@ -1,4 +1,4 @@
-package com.duskrainfall.deepseekadapter.api.listener;
+package com.duskrainfall.deepseekadapter.api.streamlistener;
 
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;

@@ -1,6 +1,7 @@
 package com.duskrainfall.deepseekadapter.api;
 
-import com.duskrainfall.deepseekadapter.api.listener.ChatCompletionsStreamListener;
+import com.duskrainfall.deepseekadapter.api.listener.ChatCompletionsListener;
+import com.duskrainfall.deepseekadapter.api.streamlistener.ChatCompletionsStreamListener;
 import com.duskrainfall.deepseekadapter.httpclient.HttpSender;
 import com.duskrainfall.deepseekadapter.message.*;
 import com.duskrainfall.deepseekadapter.request.ChatCompletionsRequest;
@@ -54,7 +55,7 @@ public class ChatCompletionsApi {
     /**
      * 单次会话-非流式
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse singleChat(
@@ -71,7 +72,7 @@ public class ChatCompletionsApi {
      * 单次会话-流式
      * 返回原始流，需要调用方自行遍历流取出数据
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @return 流式响应流
      */
     public ChatCompletionsStream streamSingleChat(
@@ -87,7 +88,7 @@ public class ChatCompletionsApi {
      * 单次会话-流式
      * 传入监听器自动处理
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @param listener 监听器
      */
     public void streamSingleChat(
@@ -131,7 +132,7 @@ public class ChatCompletionsApi {
      * 多轮会话-非流式-用户轮
      * 需手动设置lastMessage
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse multiChat(
@@ -168,13 +169,50 @@ public class ChatCompletionsApi {
             rollback(index); throw e;
         }
     }
+    /**
+     * 多轮会话-非流式-自动
+     * 自动设置lastMessage
+     * 依赖传入的监听器进行业务处理
+     * @param model 模型名
+     * @param userMessageString 用户消息
+     * @param listener 监听器
+     * @return 非流式响应
+     */
+    public ChatCompletionsNoStreamResponse multiChat(
+            ChatCompletionsRequest.Model model,
+            String userMessageString,
+            ChatCompletionsListener listener
+    ) {
+        if (listener == null) throw new IllegalArgumentException("Listener must be notnull.");
+
+        // 进入工具调用循环：入口是用户轮
+        try {
+            int depth = 0;
+
+            ChatCompletionsNoStreamResponse response = multiChat(model, userMessageString);
+            while (true) {
+                listener.onStart();
+                ChatCompletionsResult result = ChatCompletionsResult.of(response);
+                lastMessage = result.getMessage();
+                listener.onComplete(response);
+
+                if (!result.isToolCall() || depth >= MAX_DEPTH) break;
+                // 进入下一轮工具调用
+                depth++;
+                response = multiChat(model, executeTools(result.getToolCalls()));
+            }
+            return response;
+        } catch (Exception e) {
+            listener.onError(e); throw e;
+        }
+    }
 
     /**
      * 多轮会话-流式-用户轮
      * 需先设置lastMessage
      * 返回原始流，需要调用方自行遍历流取出数据
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @return 流式响应流
      */
     public ChatCompletionsStream streamMultiChat(
@@ -213,11 +251,11 @@ public class ChatCompletionsApi {
         }
     }
     /**
-     * 多轮会话-流式
+     * 多轮会话-流式-自动
      * 自动设置lastMessage
      * 依赖传入的监听器进行业务处理
      * @param model 模型名
-     * @param userMessageString 用户信息
+     * @param userMessageString 用户消息
      * @param listener 监听器
      */
     public void streamMultiChat(

@@ -1,7 +1,6 @@
 package com.duskrainfall.deepseekadapter.api.listener;
 
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
-import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,23 +8,18 @@ import java.util.List;
 /**
  * 组合监听器，用于同时使用多个逻辑并行监听器
  */
-public class CompositeStreamListener implements ChatCompletionsStreamListener {
+public class CompositeListener implements ChatCompletionsListener {
 
-    private final List<ChatCompletionsStreamListener> listeners = new ArrayList<>();
+    private final List<ChatCompletionsListener> listeners = new ArrayList<>();
 
-    public CompositeStreamListener addListener(ChatCompletionsStreamListener listener) {
+    public CompositeListener addListener(ChatCompletionsListener listener) {
         listeners.add(listener);
         return this;
     }
 
     @Override
     public void onStart() {
-        listeners.forEach(ChatCompletionsStreamListener::onStart);
-    }
-
-    @Override
-    public void onChunk(ChatCompletionsStreamResponse chunk) {
-        listeners.forEach(listener -> listener.onChunk(chunk));
+        listeners.forEach(ChatCompletionsListener::onStart);
     }
 
     @Override

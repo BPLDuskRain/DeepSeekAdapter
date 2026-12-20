@@ -1,4 +1,4 @@
-package com.duskrainfall.deepseekadapter.api.listener;
+package com.duskrainfall.deepseekadapter.api.streamlistener;
 
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
@@ -24,23 +24,30 @@ public class ConsoleStreamListener implements ChatCompletionsStreamListener {
         this.out = out;
     }
 
+    /**
+     * 开始监听：进行初始化
+     */
     @Override
     public void onStart() {
         reasoning = true;
-        System.out.println("===Starting...===");
+        out.println("===Starting...===");
     }
 
+    /**
+     * 进行监听：处理流片段
+     * @param chunk 流片段
+     */
     @Override
     public void onChunk(ChatCompletionsStreamResponse chunk) {
-        ChatCompletionsResult chatCompletionsResult = ChatCompletionsResult.of(chunk);
+        ChatCompletionsResult result = ChatCompletionsResult.of(chunk);
 
-        String error = chatCompletionsResult.getError();
+        String error = result.getError();
         if (error != null) {
             out.println(error); return;
         }
 
         if (reasoning) {
-            String reasoningContent = chatCompletionsResult.getReasoningContent();
+            String reasoningContent = result.getReasoningContent();
             if (reasoningContent != null) {
                 out.print(reasoningContent);
             }
@@ -52,7 +59,7 @@ public class ConsoleStreamListener implements ChatCompletionsStreamListener {
         }
 
         if (contenting) {
-            String content = chatCompletionsResult.getContent();
+            String content = result.getContent();
             if (content != null) {
                 out.print(content);
             }
@@ -62,19 +69,27 @@ public class ConsoleStreamListener implements ChatCompletionsStreamListener {
             }
         }
 
-        Long totalTokens = chatCompletionsResult.getTotalTokens();
+        Long totalTokens = result.getTotalTokens();
         if (totalTokens != null) {
             out.println("\n---Total tokens: " + totalTokens + "---");
         }
     }
 
+    /**
+     * 完成监听：进行响应处理
+     * @param response 响应
+     */
     @Override
     public void onComplete(ChatCompletionsNoStreamResponse response) {
         out.println("===Completed.===");
     }
 
+    /**
+     * 监听异常：进行错误处理
+     * @param e 异常
+     */
     @Override
     public void onError(Exception e) {
-        out.println("流异常：" + e);
+        out.println("响应异常：" + e);
     }
 }

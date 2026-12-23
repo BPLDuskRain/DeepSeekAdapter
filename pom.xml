@@ -6,7 +6,7 @@
 
     <groupId>com.duskrainfall</groupId>
     <artifactId>deekseekadapter</artifactId>
-    <version>1.5.1</version>
+    <version>1.5.3</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -25,7 +25,7 @@
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>3.3.0</version>
+            <version>3.3.1</version>
         </dependency>
 
         <dependency>

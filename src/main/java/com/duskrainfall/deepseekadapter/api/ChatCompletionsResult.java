@@ -87,6 +87,16 @@ public class ChatCompletionsResult {
         return chatCompletionsResult;
     }
 
+    public void checkToolCall() {
+        boolean hasToolCalls = toolCalls != null && !toolCalls.isEmpty();
+        if (isToolCall() && !hasToolCalls) throw new IllegalArgumentException("Need tool calls");
+        if (!isToolCall() && hasToolCalls) throw new IllegalArgumentException("Unexpected tool calls");
+    }
+
+    public void throwIfError() {
+        if (error != null) throw new IllegalArgumentException(error);
+    }
+
     public CompletionMessage getMessage() {
         return message;
     }

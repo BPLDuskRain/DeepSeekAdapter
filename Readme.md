@@ -33,7 +33,6 @@
   - 在快速构造中，该信息不会拼入历史，而是在请求时自动装配到用户信息前
   - `request` 构造路径不会自动插入 `latestReminderMessage`
 
-
 ### 方法
 
 - `chat` 非流式，强制覆盖：`stream = false, streamOptions = null`
@@ -67,7 +66,7 @@
     - 带回滚调用`request`构造
 - 多轮`multiChat`/`streamMultiChat`：监听器处理回复，流式额外处理拼装
   - `request, listener`构造：
-    - 视为完整的起始历史，覆盖`meesages`，置空`lastMessage`
+    - 视为完整的起始历史，覆盖`messages`，置空`lastMessage`
     - 自定义属性全程保留
     - 每轮调用`request`构造
   - `model, user, listener`构造：

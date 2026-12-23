@@ -2,6 +2,51 @@
 
 用于更方便地调用AI功能，如同调用一个函数
 
+## ChatCompletionsApi
+
+对接ChatCompletions API接口
+
+### 初始化字段
+
+构造函数要求传入`apiKeyName`，最终会在`ApiKeyHolder`中找到真实`apiKey`
+
+如果手动使用多轮对话，请确保响应后手动回填`lastMessage`
+
+其他可选传入值
+
+- `systemMessage` 系统消息
+  - 使用`setSystemMessage`方法修改
+  - 在多轮对话中修改会覆盖历史消息，破坏缓存命中
+- `lastReminderMessage` 用户元信息
+  - 使用`setLastReminderMessage`方法修改
+  - 为了避免破坏缓存命中，如果选择使用这个信息，在同一轮对话中不要置空
+
+### 方法
+
+- `chat` 非流式、完整请求
+  - `singleChat` 单次会话 
+    - 提供完整请求方法
+    - 提供用户消息快速生成重载
+    - 提供使用监听器处理结果的重载
+  - `multiChat` 多轮会话
+    - 提供完整请求方法
+    - 提供用户消息快速生成重载
+    - 提供工具调用结果快速生成重载
+    - 提供使用监听器处理结果的重载
+- `streamChat`
+  - `streamSingleChat` 单次会话
+    - 提供完整请求方法
+    - 提供用户消息快速生成重载
+    - 提供使用监听器处理结果的重载
+  - `streamMultiChat` 多轮会话
+    - 提供完整请求方法
+    - 提供用户消息快速生成重载
+    - 提供工具调用结果快速生成重载
+    - 提供使用监听器处理结果的重载
+- `addTools` 通过bean或Class添加带`@ToolMethod`注解的工具方法
+- `clearTools` 清除已保存的工具方法
+- `executeTools` 执行工具调用
+
 ## 字段约束
 
 基于本项目JACKSON默认使用的空值不发策略，可进行Java行为映射

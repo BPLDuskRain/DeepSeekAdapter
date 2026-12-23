@@ -31,13 +31,19 @@ public class ChatCompletionsResult {
 
     public static ChatCompletionsResult of(ChatCompletionsNoStreamResponse response) {
         ChatCompletionsResult chatCompletionsResult = new ChatCompletionsResult();
-        if (response == null) return chatCompletionsResult;
+        if (response == null) {
+            chatCompletionsResult.error = "Response is null.";
+            return chatCompletionsResult;
+        }
 
         ChatCompletionsResponse.Usage usage = response.getUsage();
         if (usage != null) chatCompletionsResult.totalTokens = usage.getTotalTokens();
 
         List<Choice> choices = response.getChoices();
-        if (choices == null || choices.isEmpty()) return chatCompletionsResult;
+        if (choices == null || choices.isEmpty()) {
+            chatCompletionsResult.error = "Choices is empty.";
+            return chatCompletionsResult;
+        }
 
         Choice choice = choices.get(0);
         Choice.FinishReason finishReason = choice.getFinishReason();
@@ -48,6 +54,7 @@ public class ChatCompletionsResult {
                 default -> chatCompletionsResult.error = "FinishReason: " + finishReason;
             }
         }
+        else chatCompletionsResult.error = "FinishReason is null.";
 
         CompletionMessage message = choice.getMessage();
         chatCompletionsResult.message = message;
@@ -56,18 +63,25 @@ public class ChatCompletionsResult {
             chatCompletionsResult.reasoningContent = message.getReasoningContent();
             chatCompletionsResult.toolCalls = message.getToolCalls();
         }
+        else if (chatCompletionsResult.error == null) chatCompletionsResult.error = "Message is null.";
         return chatCompletionsResult;
     }
 
     public static ChatCompletionsResult of(ChatCompletionsStreamResponse chunk) {
         ChatCompletionsResult chatCompletionsResult = new ChatCompletionsResult();
-        if (chunk == null) return chatCompletionsResult;
+        if (chunk == null) {
+            chatCompletionsResult.error = "Response is null.";
+            return chatCompletionsResult;
+        }
 
         ChatCompletionsResponse.Usage usage = chunk.getUsage();
         if (usage != null) chatCompletionsResult.totalTokens = usage.getTotalTokens();
 
         List<StreamChoice> choices = chunk.getChoices();
-        if (choices == null || choices.isEmpty()) return chatCompletionsResult;
+        if (choices == null || choices.isEmpty()) {
+            chatCompletionsResult.error = "Choices is empty.";
+            return chatCompletionsResult;
+        }
 
         StreamChoice choice = choices.get(0);
         Choice.FinishReason finishReason = choice.getFinishReason();
@@ -78,12 +92,14 @@ public class ChatCompletionsResult {
                 default -> chatCompletionsResult.error = "FinishReason: " + finishReason;
             }
         }
+        else chatCompletionsResult.error = "FinishReason is null.";
 
         StreamChoice.Delta delta = choice.getDelta();
         if (delta != null) {
             chatCompletionsResult.content = delta.getContent();
             chatCompletionsResult.reasoningContent = delta.getReasoningContent();
         }
+        else if (chatCompletionsResult.error == null) chatCompletionsResult.error = "Delta is null.";
         return chatCompletionsResult;
     }
 

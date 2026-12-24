@@ -92,7 +92,6 @@ public class ChatCompletionsResult {
                 default -> chatCompletionsResult.error = "FinishReason: " + finishReason;
             }
         }
-        else chatCompletionsResult.error = "FinishReason is null.";
 
         StreamChoice.Delta delta = choice.getDelta();
         if (delta != null) {

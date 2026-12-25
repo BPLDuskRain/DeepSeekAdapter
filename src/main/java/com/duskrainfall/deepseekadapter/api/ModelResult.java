@@ -1,9 +1,11 @@
 package com.duskrainfall.deepseekadapter.api;
 
+import com.duskrainfall.deepseekadapter.models.DeepseekModel;
+import com.duskrainfall.deepseekadapter.models.Model;
+import com.duskrainfall.deepseekadapter.models.MoonshotModel;
 import com.duskrainfall.deepseekadapter.response.ModelsResponse;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -27,33 +29,53 @@ public class ModelResult {
 
     private String[] outputModalities;
 
-    private String[] supportLevels;
+    private String[] supportedLevels;
 
     private String defaultLevel;
 
     public static List<ModelResult> of(ModelsResponse response) {
         if (response == null) throw new IllegalArgumentException("Response is null.");
 
-        List<ModelsResponse.Model> data = response.getData();
-        if (data == null || data.isEmpty()) throw new IllegalArgumentException("Models is null.");
+        List<Model> data = response.getData();
+        if (data == null) throw new IllegalArgumentException("Models is null.");
 
         List<ModelResult> modelResults = new ArrayList<>();
-        for (ModelsResponse.Model model : data) {
+        for (Model model : data) {
             if (model == null) continue;
 
             ModelResult modelResult = new ModelResult();
             modelResult.setId(model.getId());
             modelResult.setObject(model.getObject());
-            modelResult.setOwnedBy(model.getOwnedBy());
-            modelResult.setName(model.getName());
-            modelResult.setContextWindow(model.getContextWindow());
-            modelResult.setMaxOutputTokens(model.getMaxOutputTokens());
-            modelResult.setInputModalities(model.getInputModalities());
-            modelResult.setOutputModalities(model.getOutputModalities());
 
-            ModelsResponse.Model.Effort effort = model.getEffort();
-            modelResult.setSupportLevels(effort == null ? null : effort.getSupportLevels());
-            modelResult.setDefaultLevel(effort == null ? null : effort.getDefaultLevel());
+            String ownedBy = model.getOwnedBy();
+            if (ownedBy == null || ownedBy.isBlank()) throw new IllegalArgumentException("OwnedBy is null or blank.");
+            modelResult.setOwnedBy(ownedBy);
+            switch (ownedBy) {
+                case Model.OWNED_BY_DEEPSEEK -> {
+                    if (!(model instanceof DeepseekModel deepseekModel)) throw new IllegalArgumentException("Not deepseek model.");
+                    modelResult.setName(deepseekModel.getName());
+                    modelResult.setContextWindow(deepseekModel.getContextWindow());
+                    modelResult.setMaxOutputTokens(deepseekModel.getMaxOutputTokens());
+                    modelResult.setInputModalities(deepseekModel.getInputModalities());
+                    modelResult.setOutputModalities(deepseekModel.getOutputModalities());
+
+                    DeepseekModel.Effort effort = deepseekModel.getEffort();
+                    modelResult.setSupportedLevels(effort == null ? null : effort.getSupportedLevels());
+                    modelResult.setDefaultLevel(effort == null ? null : effort.getDefaultLevel());
+                }
+                case Model.OWNED_BY_MOONSHOT -> {
+                    if (!(model instanceof MoonshotModel moonshotModel)) throw new IllegalArgumentException("Not moonshot model.");
+                    modelResult.setContextWindow(moonshotModel.getContextLength());
+
+                    List<String> inputModalities = new ArrayList<>(3);
+                    inputModalities.add("text");
+                    if (Boolean.TRUE.equals(moonshotModel.getSupportsImageIn())) inputModalities.add("image");
+                    if (Boolean.TRUE.equals(moonshotModel.getSupportsVideoIn())) inputModalities.add("video");
+                    modelResult.setInputModalities(inputModalities.toArray(new String[0]));
+                    modelResult.setOutputModalities(new String[]{"text"});
+                }
+                default -> {}
+            }
 
             modelResults.add(modelResult);
         }
@@ -116,11 +138,11 @@ public class ModelResult {
         this.outputModalities = outputModalities;
     }
 
-    public String[] getSupportLevels() {
-        return supportLevels;
+    public String[] getSupportedLevels() {
+        return supportedLevels;
     }
-    public void setSupportLevels(String[] supportLevels) {
-        this.supportLevels = supportLevels;
+    public void setSupportedLevels(String[] supportedLevels) {
+        this.supportedLevels = supportedLevels;
     }
 
     public String getDefaultLevel() {
@@ -130,19 +152,4 @@ public class ModelResult {
         this.defaultLevel = defaultLevel;
     }
 
-    @Override
-    public String toString() {
-        return "ModelMeta{" +
-                "id='" + id + '\'' +
-                ", object='" + object + '\'' +
-                ", ownedBy='" + ownedBy + '\'' +
-                ", name='" + name + '\'' +
-                ", contextWindow=" + contextWindow +
-                ", maxOutputTokens=" + maxOutputTokens +
-                ", inputModalities=" + Arrays.toString(inputModalities) +
-                ", outputModalities=" + Arrays.toString(outputModalities) +
-                ", supportLevels=" + Arrays.toString(supportLevels) +
-                ", defaultLevel='" + defaultLevel + '\'' +
-                '}';
-    }
 }

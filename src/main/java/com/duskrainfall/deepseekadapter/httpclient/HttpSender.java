@@ -25,6 +25,11 @@ public final class HttpSender {
 
     private volatile String apiKey;
 
+    /**
+     * 构造函数
+     * @param baseUrl 基础URL，注意是完整端点，base是针对附加参数而言的
+     * @param apiKeyName 使用ApiKeyHolder保存的键
+     */
     public HttpSender(String baseUrl, String apiKeyName) {
         this.base = checkBaseUrl(baseUrl);
         this.apiKey = checkApiKey(apiKeyName);

@@ -17,7 +17,6 @@ public enum ModelProvider {
         return switch (modelProvider) {
             case DEEPSEEK -> DEEPSEEK_CHAT_COMPLETIONS;
             case MOONSHOT -> MOONSHOT_CHAT_COMPLETIONS;
-            default -> throw new IllegalArgumentException("Unknown model provider: " + modelProvider);
         };
     }
 
@@ -29,7 +28,6 @@ public enum ModelProvider {
         return switch (modelProvider) {
             case DEEPSEEK -> DEEPSEEK_MODELS;
             case MOONSHOT -> MOONSHOT_MODELS;
-            default -> throw new IllegalArgumentException("Unknown model provider: " + modelProvider);
         };
     }
 }

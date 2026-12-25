@@ -42,8 +42,8 @@ public class ChatCompletionsApi {
     private LatestReminderMessage latestReminderMessage;
 
     public ChatCompletionsApi(ModelProvider modelProvider, String apiKeyName) {
-        String baseUrl = modelProvider.getChatCompletionsUrl();
-        this.httpSender = new HttpSender(baseUrl, apiKeyName);
+        String url = ModelProvider.getChatCompletionsUrl(modelProvider);
+        this.httpSender = new HttpSender(url, apiKeyName);
     }
 
     /**

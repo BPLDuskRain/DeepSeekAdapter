@@ -160,17 +160,4 @@ public class ChatCompletionsResult {
     public void setError(String error) {
         this.error = error;
     }
-
-    @Override
-    public String toString() {
-        return "ChatCompletionsResult{" +
-                "message=" + message +
-                ", content='" + content + '\'' +
-                ", reasoningContent='" + reasoningContent + '\'' +
-                ", totalTokens=" + totalTokens +
-                ", toolCall=" + toolCall +
-                ", toolCalls=" + toolCalls +
-                ", error='" + error + '\'' +
-                '}';
-    }
 }

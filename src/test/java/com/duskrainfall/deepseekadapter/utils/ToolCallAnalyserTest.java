@@ -2,9 +2,9 @@ package com.duskrainfall.deepseekadapter.utils;
 
 import com.duskrainfall.deepseekadapter.annotation.ToolMethod;
 import com.duskrainfall.deepseekadapter.annotation.ToolParam;
-import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
-import com.duskrainfall.deepseekadapter.tool.Tool;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.ModelCalledFunction;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -2,8 +2,8 @@ package com.duskrainfall.deepseekadapter.utils;
 
 import com.duskrainfall.deepseekadapter.exception.ToolCallException;
 import com.duskrainfall.deepseekadapter.function.JavaFunctionAndArgs;
-import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.ModelCalledFunction;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;

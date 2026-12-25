@@ -1,9 +1,9 @@
 package com.duskrainfall.deepseekadapter.utils;
 
-import com.duskrainfall.deepseekadapter.function.Function;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.Function;
 import com.duskrainfall.deepseekadapter.function.JavaFunction;
 import com.duskrainfall.deepseekadapter.function.JavaFunctionAndArgs;
-import com.duskrainfall.deepseekadapter.tool.FunctionTool;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.FunctionTool;
 
 import java.lang.reflect.Method;
 import java.util.HashMap;

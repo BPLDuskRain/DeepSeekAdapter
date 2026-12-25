@@ -1,7 +1,7 @@
 package com.duskrainfall.deepseekadapter.response;
 
 import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
-import com.duskrainfall.deepseekadapter.choice.Choice;
+import com.duskrainfall.deepseekadapter.chatcompletions.choice.Choice;
 
 import java.util.List;
 

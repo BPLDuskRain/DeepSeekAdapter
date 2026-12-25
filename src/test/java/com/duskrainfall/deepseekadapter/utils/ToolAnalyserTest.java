@@ -2,10 +2,10 @@ package com.duskrainfall.deepseekadapter.utils;
 
 import com.duskrainfall.deepseekadapter.annotation.ToolMethod;
 import com.duskrainfall.deepseekadapter.annotation.ToolParam;
-import com.duskrainfall.deepseekadapter.function.Function;
-import com.duskrainfall.deepseekadapter.function.JSONSchema;
-import com.duskrainfall.deepseekadapter.tool.FunctionTool;
-import com.duskrainfall.deepseekadapter.tool.Tool;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.Function;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.JSONSchema;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.FunctionTool;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.PropertyNamingStrategies;

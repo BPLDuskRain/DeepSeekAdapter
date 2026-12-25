@@ -1,6 +1,6 @@
 package com.duskrainfall.deepseekadapter.utils;
 
-import com.duskrainfall.deepseekadapter.message.LatestReminderMessage;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.LatestReminderMessage;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

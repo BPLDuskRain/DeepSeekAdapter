@@ -1,9 +1,9 @@
 package com.duskrainfall.deepseekadapter.request;
 
 import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
-import com.duskrainfall.deepseekadapter.message.Message;
-import com.duskrainfall.deepseekadapter.toolcall.NamedToolChoice;
-import com.duskrainfall.deepseekadapter.tool.Tool;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.Message;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.NamedToolChoice;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
 import com.duskrainfall.deepseekadapter.union.EnumOrObject;
 import com.duskrainfall.deepseekadapter.union.ObjectOrArray;
 import com.fasterxml.jackson.annotation.JsonValue;

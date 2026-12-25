@@ -1,6 +1,6 @@
 package com.duskrainfall.deepseekadapter.exception;
 
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
 import com.duskrainfall.deepseekadapter.utils.ArgumentTransformer;
 import org.jetbrains.annotations.NotNull;
 

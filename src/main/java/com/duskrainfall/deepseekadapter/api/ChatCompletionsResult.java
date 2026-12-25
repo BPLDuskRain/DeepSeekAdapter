@@ -1,12 +1,12 @@
 package com.duskrainfall.deepseekadapter.api;
 
-import com.duskrainfall.deepseekadapter.choice.Choice;
-import com.duskrainfall.deepseekadapter.choice.StreamChoice;
-import com.duskrainfall.deepseekadapter.message.CompletionMessage;
+import com.duskrainfall.deepseekadapter.chatcompletions.choice.Choice;
+import com.duskrainfall.deepseekadapter.chatcompletions.choice.StreamChoice;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.CompletionMessage;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
 
 import java.util.List;
 

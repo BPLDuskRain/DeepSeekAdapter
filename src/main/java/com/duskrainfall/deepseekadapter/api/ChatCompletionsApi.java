@@ -2,13 +2,13 @@ package com.duskrainfall.deepseekadapter.api;
 
 import com.duskrainfall.deepseekadapter.api.listener.ChatCompletionsListener;
 import com.duskrainfall.deepseekadapter.api.streamlistener.ChatCompletionsStreamListener;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.*;
 import com.duskrainfall.deepseekadapter.httpclient.HttpSender;
-import com.duskrainfall.deepseekadapter.message.*;
 import com.duskrainfall.deepseekadapter.request.ChatCompletionsRequest;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
-import com.duskrainfall.deepseekadapter.tool.Tool;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
 import com.duskrainfall.deepseekadapter.utils.FunctionContainer;
 import com.duskrainfall.deepseekadapter.utils.StreamAccumulator;
 import com.duskrainfall.deepseekadapter.utils.ToolAnalyser;

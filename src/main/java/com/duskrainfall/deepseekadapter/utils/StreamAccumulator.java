@@ -1,18 +1,18 @@
 package com.duskrainfall.deepseekadapter.utils;
 
-import com.duskrainfall.deepseekadapter.choice.Choice;
-import com.duskrainfall.deepseekadapter.choice.StreamChoice;
-import com.duskrainfall.deepseekadapter.function.ModelCalledFunction;
-import com.duskrainfall.deepseekadapter.message.CompletionMessage;
-import com.duskrainfall.deepseekadapter.message.Message;
-import com.duskrainfall.deepseekadapter.message.content.ContentAnnotation;
+import com.duskrainfall.deepseekadapter.chatcompletions.choice.Choice;
+import com.duskrainfall.deepseekadapter.chatcompletions.choice.StreamChoice;
+import com.duskrainfall.deepseekadapter.chatcompletions.function.ModelCalledFunction;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.CompletionMessage;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.Message;
+import com.duskrainfall.deepseekadapter.chatcompletions.message.content.ContentAnnotation;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsResponse;
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
-import com.duskrainfall.deepseekadapter.tool.Tool;
-import com.duskrainfall.deepseekadapter.toolcall.ModelToolCall;
-import com.duskrainfall.deepseekadapter.toolcall.ServerToolCall;
-import com.duskrainfall.deepseekadapter.toolcall.StreamModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ServerToolCall;
+import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.StreamModelToolCall;
 
 import java.util.*;
 

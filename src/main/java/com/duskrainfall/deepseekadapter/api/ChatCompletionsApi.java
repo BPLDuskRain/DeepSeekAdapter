@@ -1,5 +1,7 @@
 package com.duskrainfall.deepseekadapter.api;
 
+import com.duskrainfall.deepseekadapter.Model;
+import com.duskrainfall.deepseekadapter.utils.*;
 import com.duskrainfall.deepseekadapter.api.listener.ChatCompletionsListener;
 import com.duskrainfall.deepseekadapter.api.streamlistener.ChatCompletionsStreamListener;
 import com.duskrainfall.deepseekadapter.chatcompletions.message.*;
@@ -9,10 +11,6 @@ import com.duskrainfall.deepseekadapter.response.ChatCompletionsNoStreamResponse
 import com.duskrainfall.deepseekadapter.response.ChatCompletionsStreamResponse;
 import com.duskrainfall.deepseekadapter.chatcompletions.tool.Tool;
 import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.ModelToolCall;
-import com.duskrainfall.deepseekadapter.utils.FunctionContainer;
-import com.duskrainfall.deepseekadapter.utils.StreamAccumulator;
-import com.duskrainfall.deepseekadapter.utils.ToolAnalyser;
-import com.duskrainfall.deepseekadapter.utils.ToolCallAnalyser;
 
 import java.util.*;
 
@@ -22,8 +20,6 @@ import java.util.*;
  * 线程不安全
  */
 public class ChatCompletionsApi {
-
-    private static final String BASE_URL = "https://api.deepseek.com/chat/completions";
 
     private static final int MAX_DEPTH = 8;
 
@@ -45,8 +41,9 @@ public class ChatCompletionsApi {
 
     private LatestReminderMessage latestReminderMessage;
 
-    public ChatCompletionsApi(String apiKeyName) {
-        this.httpSender = new HttpSender(BASE_URL, apiKeyName);
+    public ChatCompletionsApi(ModelProvider modelProvider, String apiKeyName) {
+        String baseUrl = modelProvider.getChatCompletionsUrl();
+        this.httpSender = new HttpSender(baseUrl, apiKeyName);
     }
 
     /**
@@ -90,8 +87,7 @@ public class ChatCompletionsApi {
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse singleChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString
+            Model model, String userMessageString
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
@@ -130,8 +126,7 @@ public class ChatCompletionsApi {
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse singleChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString,
+            Model model, String userMessageString,
             ChatCompletionsListener listener
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
@@ -159,8 +154,7 @@ public class ChatCompletionsApi {
      * @return 流式响应流
      */
     public ChatCompletionsStream streamSingleChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString
+            Model model, String userMessageString
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
@@ -197,8 +191,7 @@ public class ChatCompletionsApi {
      * @param listener 监听器
      */
     public void streamSingleChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString,
+            Model model, String userMessageString,
             ChatCompletionsStreamListener listener
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
@@ -254,8 +247,7 @@ public class ChatCompletionsApi {
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse multiChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString
+            Model model, String userMessageString
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
@@ -276,8 +268,7 @@ public class ChatCompletionsApi {
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse multiChat(
-            ChatCompletionsRequest.Model model,
-            List<ToolMessage> toolMessages
+            Model model, List<ToolMessage> toolMessages
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
 
@@ -349,8 +340,7 @@ public class ChatCompletionsApi {
      * @return 非流式响应
      */
     public ChatCompletionsNoStreamResponse multiChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString,
+            Model model, String userMessageString,
             ChatCompletionsListener listener
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
@@ -415,8 +405,7 @@ public class ChatCompletionsApi {
      * @return 流式响应流
      */
     public ChatCompletionsStream streamMultiChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString
+            Model model, String userMessageString
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
         if (userMessageString == null) throw new IllegalArgumentException("User message must be notnull.");
@@ -437,8 +426,7 @@ public class ChatCompletionsApi {
      * @return 流式响应流
      */
     public ChatCompletionsStream streamMultiChat(
-            ChatCompletionsRequest.Model model,
-            List<ToolMessage> toolMessages
+            Model model, List<ToolMessage> toolMessages
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
 
@@ -509,8 +497,7 @@ public class ChatCompletionsApi {
      * @param listener 监听器
      */
     public void streamMultiChat(
-            ChatCompletionsRequest.Model model,
-            String userMessageString,
+            Model model, String userMessageString,
             ChatCompletionsStreamListener listener
     ) {
         if (model == null) throw new IllegalArgumentException("Model must be notnull.");
@@ -703,6 +690,14 @@ public class ChatCompletionsApi {
 
     public HttpSender getHttpSender() {
         return httpSender;
+    }
+
+    public void setBaseUrl(String baseUrl) {
+        this.httpSender.setBase(baseUrl);
+    }
+
+    public void setApiKeyByName(String apiKeyName) {
+        this.httpSender.setApiKeyByName(apiKeyName);
     }
 
     public List<Message> getMessages() {

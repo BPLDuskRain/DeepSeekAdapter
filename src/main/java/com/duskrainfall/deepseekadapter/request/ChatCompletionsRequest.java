@@ -1,5 +1,6 @@
 package com.duskrainfall.deepseekadapter.request;
 
+import com.duskrainfall.deepseekadapter.Model;
 import com.duskrainfall.deepseekadapter.annotation.FieldStatus;
 import com.duskrainfall.deepseekadapter.chatcompletions.message.Message;
 import com.duskrainfall.deepseekadapter.chatcompletions.toolcall.NamedToolChoice;
@@ -15,22 +16,6 @@ import java.util.List;
  * 上下文补全API请求
  */
 public class ChatCompletionsRequest {
-    /**
-     * 请使用 deepseek-flash 或 deepseek-v4-pro
-     */
-    public enum Model {
-        DEEPSEEK_FLASH("deepseek-flash"),
-        DEEPSEEK_V4_PRO("deepseek-v4-pro");
-
-        private final String value;
-        Model(String value) {
-            this.value = value;
-        }
-        @JsonValue
-        public String getValue() {
-            return value;
-        }
-    }
     /**
      * 控制思考模式与非思考模式的转换
      */
